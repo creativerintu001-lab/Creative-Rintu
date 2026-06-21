@@ -1,29 +1,16 @@
-import { motion, useScroll, useTransform, useSpring } from 'motion/react';
+import { motion } from 'motion/react';
 import { useRef } from 'react';
 import { ArrowDownRight } from 'lucide-react';
 
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end start'],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
-
-  const opacity = useTransform(smoothProgress, [0, 0.8], [1, 0]);
-  const scale = useTransform(smoothProgress, [0, 1], [1, 0.9]);
 
   return (
     <section ref={containerRef} className="relative min-h-screen flex items-center justify-center px-4 md:px-8 pt-24 pb-12 overflow-hidden bg-bg-main">
       {/* Ambient background glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] h-[50vh] bg-primary/10 rounded-full blur-[120px] opacity-60 pointer-events-none" />
 
-      <motion.div style={{ opacity, scale }} className="w-full max-w-[1400px] mx-auto relative z-10 flex flex-col items-center text-center mt-12">
+      <motion.div className="w-full max-w-[1400px] mx-auto relative z-10 flex flex-col items-center text-center mt-12">
         <motion.div
           initial={{ opacity: 0, y: 20, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
