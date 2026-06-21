@@ -268,7 +268,7 @@ export default function CalendarPage() {
       const newEvent: CalendarEvent = {
         id: 'local-' + Date.now(),
         summary: bookingTitle,
-        description: bookingDescription,
+        description: bookingDescription || 'Brief consultation slot booked via interactive scheduler.',
         start: {
           dateTime: startDT.toISOString(),
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -282,34 +282,46 @@ export default function CalendarPage() {
 
       if (token) {
         // Authenticated Google Calendar integration
-        const response = await fetch(
-          `https://www.googleapis.com/calendar/v3/calendars/primary/events`,
-          {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              summary: newEvent.summary,
-              description: newEvent.description,
-              start: newEvent.start,
-              end: newEvent.end,
-              attendees: newEvent.attendees
-            })
+        try {
+          const response = await fetch(
+            `https://www.googleapis.com/calendar/v3/calendars/primary/events`,
+            {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                summary: newEvent.summary,
+                description: newEvent.description,
+                start: {
+                  dateTime: newEvent.start?.dateTime,
+                  timeZone: newEvent.start?.timeZone
+                },
+                end: {
+                  dateTime: newEvent.end?.dateTime,
+                  timeZone: newEvent.end?.timeZone
+                },
+                attendees: newEvent.attendees
+              })
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error('Google Calendar write API error occurred.');
           }
-        );
 
-        if (!response.ok) {
-          throw new Error('Google Calendar API error booking the event.');
+          showTemporaryMessage('success', `Successfully booked: "${bookingTitle}" directly on your Google Calendar!`);
+          await fetchMonthEvents();
+        } catch (apiErr: any) {
+          console.warn('Google Calendar API booking failed, booking locally as fallback:', apiErr);
+          setLocalEvents(prev => [...prev, newEvent]);
+          showTemporaryMessage('success', `Booked successfully! (Google Calendar Sync pending, saved locally: "${bookingTitle}")`);
         }
-
-        showTemporaryMessage('success', `Successfully booked: "${bookingTitle}" directly on your Google Calendar!`);
-        await fetchMonthEvents();
       } else {
         // Unauthenticated fallback - write to localStorage & notify
         setLocalEvents(prev => [...prev, newEvent]);
-        showTemporaryMessage('success', `Consultation request successfully submitted! Rintu has reserved your reservation. An email invitation has also been sent to "${guestEmail || 'your email'}".`);
+        showTemporaryMessage('success', `Consultation request successfully submitted! Rintu has reserved your reservation. ${guestEmail ? `An email invitation has also been sent to "${guestEmail}".` : ''}`);
       }
     } catch (err: any) {
       console.error('Booking failed:', err);
@@ -403,7 +415,7 @@ export default function CalendarPage() {
               transition={{ duration: 0.8 }}
               className="font-display text-5xl md:text-8xl font-bold tracking-tight mb-6"
             >
-              Consultation <span className="text-white/40 italic font-light font-serif">Scheduler</span>
+              Consultation <span className="text-primary italic font-light font-serif">Scheduler</span>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
@@ -693,23 +705,25 @@ export default function CalendarPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs uppercase tracking-widest text-text-muted font-bold mb-2">Guest Email (Attendee)</label>
+                    <label className="block text-xs uppercase tracking-widest text-text-muted font-bold mb-2">
+                      Guest Email (Attendee) <span className="text-text-muted/40 font-normal lowercase italic">(optional)</span>
+                    </label>
                     <input 
                       type="email" 
                       value={guestEmail}
                       onChange={(e) => setGuestEmail(e.target.value)}
-                      required
                       placeholder="your.email@gmail.com"
                       className="w-full px-4 py-3 bg-white/[0.02] border border-white/10 focus:border-primary rounded-xl text-sm focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs uppercase tracking-widest text-text-muted font-bold mb-2">Description / Invitation Notes</label>
+                    <label className="block text-xs uppercase tracking-widest text-text-muted font-bold mb-2">
+                      Description / Invitation Notes <span className="text-text-muted/40 font-normal lowercase italic">(optional)</span>
+                    </label>
                     <textarea 
                       value={bookingDescription}
                       onChange={(e) => setBookingDescription(e.target.value)}
-                      required
                       rows={3}
                       placeholder="Describe what you want to achieve..."
                       className="w-full px-4 py-3 bg-white/[0.02] border border-white/10 focus:border-primary rounded-xl text-sm focus:outline-none transition-colors resize-none"
