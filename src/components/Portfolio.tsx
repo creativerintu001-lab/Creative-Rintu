@@ -7,7 +7,7 @@ export default function Portfolio() {
   const navigate = useNavigate();
 
   return (
-    <section id="portfolio" className="py-32 px-4 md:px-8 bg-bg-main relative">
+    <section id="portfolio" className="py-32 px-4 md:px-8 relative">
       <div className="max-w-[1400px] mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8 border-b border-white/5 pb-12">
           <motion.h2 

@@ -5,7 +5,7 @@ export default function About() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <section id="about" ref={containerRef} className="py-32 px-4 md:px-8 relative bg-bg-main overflow-hidden">
+    <section id="about" ref={containerRef} className="py-32 px-4 md:px-8 relative overflow-hidden">
       <div className="max-w-[1400px] mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

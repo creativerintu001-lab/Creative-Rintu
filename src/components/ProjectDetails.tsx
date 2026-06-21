@@ -35,7 +35,7 @@ export default function ProjectDetails() {
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 30 }}
-      className="min-h-screen bg-bg-main pt-32 pb-24 px-4 md:px-8"
+      className="min-h-screen pt-32 pb-24 px-4 md:px-8"
     >
       <div className="max-w-[1200px] mx-auto">
         <button 

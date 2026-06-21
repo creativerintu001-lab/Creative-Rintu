@@ -7,7 +7,7 @@ export default function Testimonials() {
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <section className="py-32 px-4 md:px-8 bg-bg-secondary relative overflow-hidden">
+    <section className="py-32 px-4 md:px-8 relative overflow-hidden">
       {/* Background elements */}
       <div className="absolute top-0 right-0 w-[50vw] h-[50vw] bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 to-transparent pointer-events-none" />
 

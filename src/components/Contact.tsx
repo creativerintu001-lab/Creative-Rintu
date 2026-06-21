@@ -3,7 +3,7 @@ import { ArrowUpRight, Mail } from 'lucide-react';
 
 export default function Contact() {
   return (
-    <section id="contact" className="py-32 px-4 md:px-8 bg-bg-main relative border-t border-white/5">
+    <section id="contact" className="py-32 px-4 md:px-8 relative border-t border-white/5">
       <div className="max-w-[1400px] mx-auto">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-24">
           

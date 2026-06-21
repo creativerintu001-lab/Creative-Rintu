@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 
 export default function Services() {
   return (
-    <section id="services" className="py-32 px-4 md:px-8 bg-bg-main">
+    <section id="services" className="py-32 px-4 md:px-8">
       <div className="max-w-[1400px] mx-auto">
         <div className="mb-24 flex flex-col md:flex-row justify-between items-end gap-12">
           <motion.h2 
