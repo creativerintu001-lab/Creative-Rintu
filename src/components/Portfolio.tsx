@@ -47,7 +47,7 @@ export default function Portfolio() {
                     <img 
                       src={item.image} 
                       alt={item.title} 
-                      className="w-full h-full object-cover filter contrast-[1.1] saturate-[0.9]"
+                      className="w-full h-full object-cover"
                       loading="lazy"
                     />
                   </motion.div>

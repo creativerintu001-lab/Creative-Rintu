@@ -23,15 +23,14 @@ export const SERVICES: Service[] = [
 ];
 
 export const PORTFOLIO_ITEMS: PortfolioItem[] = [
-  { id: 1, title: 'Nova Tech Branding', category: 'Brand Identity', image: 'https://images.unsplash.com/photo-1600132806370-bf17e65e942f?auto=format&fit=crop&q=80&w=800' },
-  { id: 2, title: 'Aura Minimalist Logo', category: 'Logo Design', image: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&q=80&w=800' },
-  { id: 3, title: 'Urban Brew Campaign', category: 'Social Media Design', image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&q=80&w=800' },
-  { id: 4, title: 'Luxe Real Estate', category: 'Brochure Design', image: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&q=80&w=800' },
+  // To use your newly uploaded images, upload them to the "public" folder
+  // and change the "image" path to match the filename (e.g., "/flame.jpg")
+  { id: 1, title: 'The Flame Bar & Grill', category: 'Brand Identity', image: '/flame.jpg' },
+  { id: 2, title: 'Bakers Kitchen', category: 'Logo Design', image: '/bakers.jpg' },
+  { id: 3, title: 'The Flask Bottle', category: 'Packaging Design', image: '/flask.jpg' },
+  { id: 4, title: 'eSports Mostviertel', category: 'Brand Identity', image: '/esports.jpg' },
   { id: 5, title: 'Glow Skincare', category: 'Packaging Design', image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&q=80&w=800' },
   { id: 6, title: 'Local Sound Fest', category: 'Print Design', image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800' },
-  { id: 7, title: 'NextGen Tech Review', category: 'YouTube Thumbnails', image: 'https://images.unsplash.com/photo-1616469829941-c7200edec809?auto=format&fit=crop&q=80&w=800' },
-  { id: 8, title: 'Zenithi Brand System', category: 'Brand Identity', image: 'https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&q=80&w=800' },
-  { id: 9, title: 'Vertex Monogram', category: 'Logo Design', image: 'https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?auto=format&fit=crop&q=80&w=800' },
 ];
 
 export const PROCESS_STEPS: Step[] = [
