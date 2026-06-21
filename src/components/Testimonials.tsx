@@ -1,10 +1,26 @@
 import { motion } from 'motion/react';
 import { TESTIMONIALS } from '../data';
-import { Quote } from 'lucide-react';
-import { useState } from 'react';
+import { Quote, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 export default function Testimonials() {
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveIndex((prevIndex) => (prevIndex + 1) % TESTIMONIALS.length);
+    }, 6000); // Slide every 6 seconds
+
+    return () => clearInterval(interval);
+  }, [activeIndex]);
+
+  const handlePrev = () => {
+    setActiveIndex((prevIndex) => (prevIndex - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
+  };
+
+  const handleNext = () => {
+    setActiveIndex((prevIndex) => (prevIndex + 1) % TESTIMONIALS.length);
+  };
 
   return (
     <section className="py-32 px-4 md:px-8 relative overflow-hidden">
@@ -51,17 +67,35 @@ export default function Testimonials() {
              ))}
           </div>
 
-          <div className="flex justify-center gap-4 mt-16">
-            {TESTIMONIALS.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setActiveIndex(index)}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  activeIndex === index ? 'w-12 bg-primary' : 'w-2 bg-white/20 hover:bg-white/40'
-                }`}
-                aria-label={`Go to testimonial ${index + 1}`}
-              />
-            ))}
+          <div className="flex justify-center items-center gap-6 mt-16">
+            <button
+              onClick={handlePrev}
+              className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:border-primary hover:text-primary transition-colors text-text-muted cursor-pointer group"
+              aria-label="Previous testimonial"
+            >
+              <ChevronLeft size={18} className="group-hover:-translate-x-0.5 transition-transform" />
+            </button>
+
+            <div className="flex gap-3">
+              {TESTIMONIALS.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setActiveIndex(index)}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    activeIndex === index ? 'w-12 bg-primary' : 'w-2 bg-white/20 hover:bg-white/40'
+                  }`}
+                  aria-label={`Go to testimonial ${index + 1}`}
+                />
+              ))}
+            </div>
+
+            <button
+              onClick={handleNext}
+              className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:border-primary hover:text-primary transition-colors text-text-muted cursor-pointer group"
+              aria-label="Next testimonial"
+            >
+              <ChevronRight size={18} className="group-hover:translate-x-0.5 transition-transform" />
+            </button>
           </div>
         </div>
       </div>
