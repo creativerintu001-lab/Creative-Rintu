@@ -28,7 +28,7 @@ export default function About() {
             transition={{ duration: 0.8, delay: 0.1 }}
             className="md:col-span-2 bg-bg-secondary rounded-[2rem] p-10 md:p-14 border border-white/5 relative overflow-hidden group"
           >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/20 transition-colors duration-700" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/10 to-transparent -translate-y-1/2 translate-x-1/2 group-hover:from-primary/20 transition-colors duration-700 pointer-events-none" />
             
             <h3 className="font-display text-3xl font-bold mb-6">Hello, I'm CreativeRintu</h3>
             <p className="text-text-muted text-lg leading-relaxed font-light mb-8 max-w-xl">
@@ -97,7 +97,7 @@ export default function About() {
               alt="Creative Workspace" 
               className="w-full h-full object-cover filter contrast-125 saturate-50 group-hover:scale-105 transition-transform duration-1000"
             />
-            <div className="absolute inset-0 bg-black/40 mix-blend-overlay group-hover:bg-black/20 transition-colors duration-1000" />
+            <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-1000" />
           </motion.div>
         </div>
       </div>

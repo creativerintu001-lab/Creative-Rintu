@@ -9,7 +9,7 @@ export default function Testimonials() {
   return (
     <section className="py-32 px-4 md:px-8 bg-bg-secondary relative overflow-hidden">
       {/* Background elements */}
-      <div className="absolute top-0 right-0 w-[50vw] h-[50vw] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[50vw] h-[50vw] bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 to-transparent pointer-events-none" />
 
       <div className="max-w-[1400px] mx-auto relative z-10">
         <motion.div 
