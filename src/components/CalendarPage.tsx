@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, Calendar, Clock, Mail, Trash2, 
-  Plus, Check, AlertCircle, Sparkles, User, Loader2, Info
+  Plus, Check, AlertCircle, Sparkles, User, Loader2, Info, ExternalLink
 } from 'lucide-react';
 import { initAuth, googleSignIn, logout, getAccessToken } from '../lib/firebaseAuth';
 import { User as FirebaseUser } from 'firebase/auth';
@@ -303,7 +303,7 @@ export default function CalendarPage() {
         // Authenticated Google Calendar integration
         try {
           const response = await fetch(
-            `https://www.googleapis.com/calendar/v3/calendars/primary/events`,
+            `https://www.googleapis.com/calendar/v3/calendars/primary/events?sendUpdates=all`,
             {
               method: 'POST',
               headers: {
@@ -332,7 +332,7 @@ export default function CalendarPage() {
 
           setLastBookedEvent({ ...newEvent, syncStatus: 'google' });
           setShowSuccessModal(true);
-          showTemporaryMessage('success', `Successfully booked: "${bookingTitle}" directly on your Google Calendar!`);
+          showTemporaryMessage('success', `Successfully booked: "${bookingTitle}" directly on your Google Calendar & dispatched automatic email invitations!`);
           await fetchMonthEvents();
         } catch (apiErr: any) {
           console.warn('Google Calendar API booking failed, booking locally as fallback:', apiErr);
@@ -372,7 +372,7 @@ export default function CalendarPage() {
         // Google Calendar API
         if (!token) return;
         const response = await fetch(
-          `https://www.googleapis.com/calendar/v3/calendars/primary/events/${eventToDelete.id}`,
+          `https://www.googleapis.com/calendar/v3/calendars/primary/events/${eventToDelete.id}?sendUpdates=all`,
           {
             method: 'DELETE',
             headers: {
@@ -523,6 +523,42 @@ export default function CalendarPage() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Apple/Safari Iframe Helper Advice Banner */}
+        {window.self !== window.top && (
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="mb-12 p-6 rounded-3xl border border-amber-500/20 bg-amber-500/5 text-amber-200 max-w-3xl mx-auto backdrop-blur-md shadow-xl"
+          >
+            <div className="flex flex-col md:flex-row items-start gap-4 justify-between">
+              <div className="flex items-start gap-3">
+                <Info className="shrink-0 mt-1 text-amber-400" size={22} />
+                <div>
+                  <h4 className="font-semibold text-base mb-1 text-white flex items-center gap-1.5">
+                    MacBook & iPhone Users: Direct Google Calendar Integration Note
+                  </h4>
+                  <p className="text-sm font-light leading-relaxed text-amber-200/90">
+                    Because this app runs in an embedded preview frame, Apple's Intelligent Tracking Prevention (ITP) on Safari/iOS blocks cross-site Google OAuth popups and local storage.
+                  </p>
+                  <p className="text-sm font-light mt-2 leading-relaxed text-amber-200/90">
+                    <strong className="text-white">To sync in 2 seconds:</strong> Simply click the button to open the scheduler in its own browser tab. Once authenticated there, your Google Calendar syncs and loads meetings flawlessly across MacBook, iPhone, and all other devices!
+                  </p>
+                </div>
+              </div>
+              <a
+                href={window.location.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 self-stretch md:self-center flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-amber-400/20 hover:scale-[1.02]"
+              >
+                <span>Open in Tab</span>
+                <ExternalLink size={14} />
+              </a>
+            </div>
+          </motion.div>
+        )}
 
         {/* Main Content Pane - Interactive Scheduling Calendar Dashboard */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -923,7 +959,7 @@ export default function CalendarPage() {
 
                 <p className="text-text-muted text-sm font-light mb-8 max-w-md mx-auto">
                   {lastBookedEvent.syncStatus === 'google'
-                    ? "Your consultation slot has been confirmed and synchronized directly with your authentic Google Calendar!"
+                    ? "Your consultation slot is officially booked! It has been synchronized directly with your Google Calendar, and confirmation/invite emails have been dispatched automatically to both you and your attendees!"
                     : "Outstanding! Rintu has received your reservation request and populated it locally in your browser scheduler."}
                 </p>
 
