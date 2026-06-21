@@ -49,10 +49,10 @@ export default function Contact() {
                 WhatsApp Message
               </a>
               <Link to="/calendar" className="flex items-center gap-4 text-xl hover:text-primary transition-colors group w-fit">
-                <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-primary text-primary">
+                <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-primary text-primary/80">
                   <Calendar size={20} />
                 </div>
-                <span>Book on Google Calendar</span>
+                Book an Appointment
                 <ArrowUpRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
               </Link>
             </motion.div>
