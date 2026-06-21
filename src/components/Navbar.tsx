@@ -7,10 +7,17 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setScrolled(window.scrollY > 50);
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -24,7 +31,18 @@ export default function Navbar() {
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-bg-main/80 backdrop-blur-xl border-b border-white/5 py-4' : 'bg-transparent py-6'}`}>
       <div className="max-w-[1400px] mx-auto px-6 flex items-center justify-between">
         <a href="#" className="font-display font-bold text-2xl tracking-tight text-white flex items-center gap-3">
-          <span className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-bg-main text-xl">C</span>
+          <img 
+            src="/logo.png" 
+            alt="Logo" 
+            className="w-10 h-10 object-contain rounded-md"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+              e.currentTarget.nextElementSibling?.classList.remove('hidden');
+            }}
+          />
+          <svg viewBox="0 0 100 100" className="w-10 h-10 fill-primary shrink-0 hidden">
+            <path d="M10 100 L10 0 L90 0 L90 80 L48 80 L40 56 L66 56 L66 24 L34 24 L34 88 Z" />
+          </svg>
           CreativeRintu
         </a>
 

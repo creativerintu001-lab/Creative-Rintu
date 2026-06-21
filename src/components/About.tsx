@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform, useSpring } from 'motion/react';
 import { useRef } from 'react';
 
 export default function About() {
@@ -8,7 +8,13 @@ export default function About() {
     offset: ["start end", "end start"]
   });
 
-  const y = useTransform(scrollYProgress, [0, 1], [100, -100]);
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
+
+  const y = useTransform(smoothProgress, [0, 1], [100, -100]);
 
   return (
     <section id="about" ref={containerRef} className="py-32 px-4 md:px-8 relative bg-bg-main overflow-hidden">
@@ -50,30 +56,44 @@ export default function About() {
             </a>
           </motion.div>
 
-          {/* Stat Box 1 */}
+          {/* Picture Box */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="bg-bg-secondary rounded-[2rem] p-10 border border-white/5 flex flex-col justify-center items-center text-center group overflow-hidden relative"
+            className="bg-bg-secondary rounded-[2rem] border border-white/5 overflow-hidden relative group"
           >
-            <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="font-display text-7xl font-bold text-white mb-4">5+</div>
-            <div className="text-sm text-text-muted tracking-widest uppercase font-medium">Years Experience</div>
+            <img 
+              src="/profile-pic.png" 
+              alt="CreativeRintu" 
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 min-h-[300px]"
+              onError={(e) => {
+                e.currentTarget.src = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=800";
+              }}
+            />
           </motion.div>
 
-          {/* Stat Box 2 */}
+          {/* Combined Stat Box */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="bg-bg-secondary rounded-[2rem] p-10 border border-white/5 flex flex-col justify-center items-center text-center group overflow-hidden relative"
+            className="bg-bg-secondary rounded-[2rem] p-8 border border-white/5 flex flex-col justify-center items-center text-center group overflow-hidden relative"
           >
              <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="font-display text-7xl font-bold text-white mb-4">200</div>
-            <div className="text-sm text-text-muted tracking-widest uppercase font-medium">Projects Delivered</div>
+             <div className="flex flex-col gap-8 w-full z-10">
+                <div>
+                  <div className="font-display text-5xl lg:text-6xl font-bold text-white mb-2">5+</div>
+                  <div className="text-xs text-text-muted tracking-widest uppercase font-medium">Years Experience</div>
+                </div>
+                <div className="w-12 h-px bg-white/10 mx-auto" />
+                <div>
+                  <div className="font-display text-5xl lg:text-6xl font-bold text-white mb-2">200</div>
+                  <div className="text-xs text-text-muted tracking-widest uppercase font-medium">Projects Delivered</div>
+                </div>
+             </div>
           </motion.div>
 
           {/* Image Box */}

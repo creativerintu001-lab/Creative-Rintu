@@ -55,7 +55,8 @@ export default function Portfolio() {
                     <img 
                       src={item.image} 
                       alt={item.title} 
-                      className="w-full h-full object-cover filter contrast-[1.1] saturate-[0.9]"
+                      className="w-full h-full object-cover filter contrast-[1.1] saturate-[0.9] will-change-transform"
+                      loading="lazy"
                     />
                   </motion.div>
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500 pointer-events-none" />
