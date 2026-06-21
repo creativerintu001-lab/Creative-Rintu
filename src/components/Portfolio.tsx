@@ -36,7 +36,6 @@ export default function Portfolio() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
           {PORTFOLIO_ITEMS.slice(0, 6).map((item, index) => {
-            const isEven = index % 2 === 0;
             return (
               <motion.div
                 key={item.id}
@@ -44,7 +43,7 @@ export default function Portfolio() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
                 transition={{ duration: 0.7, delay: 0.1 }}
-                className={`group cursor-pointer ${isEven ? 'md:-translate-y-16' : 'md:translate-y-16'}`}
+                className={`group cursor-pointer`}
               >
                 <div className="relative overflow-hidden rounded-[2rem] aspect-[1798/1080] bg-bg-secondary mb-8 border border-white/5">
                   <motion.div 
