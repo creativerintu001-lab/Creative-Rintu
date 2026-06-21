@@ -27,8 +27,7 @@ function Home() {
 function ScrollBlurWrapper({ children }: { children: React.ReactNode }) {
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
-  // Using 3px blur at high velocity
-  const blurValue = useTransform(scrollVelocity, [-800, 0, 800], ["blur(3px)", "blur(0px)", "blur(3px)"]);
+  const blurValue = useTransform(scrollVelocity, [-800, 0, 800], ["blur(2px)", "blur(0px)", "blur(2px)"]);
 
   return (
     <motion.div style={{ filter: blurValue }} className="relative z-10">
@@ -41,8 +40,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-bg-main text-text-main selection:bg-primary selection:text-bg-main relative">
+        <CustomCursor />
         <ScrollBlurWrapper>
-          <CustomCursor />
           <Navbar />
           <Routes>
             <Route path="/" element={<Home />} />

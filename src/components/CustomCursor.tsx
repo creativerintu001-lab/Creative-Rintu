@@ -58,7 +58,7 @@ export default function CustomCursor() {
           translateY: "-50%"
         }}
         transition={{ type: "tween", ease: "backOut", duration: 0 }}
-        className="fixed top-0 left-0 w-2 h-2 bg-primary rounded-full pointer-events-none z-[100] hidden md:block"
+        className="fixed top-0 left-0 w-2 h-2 bg-primary rounded-full pointer-events-none z-[9999] hidden md:block"
       />
       <motion.div
         style={{
@@ -69,7 +69,7 @@ export default function CustomCursor() {
           translateX: "-50%",
           translateY: "-50%"
         }}
-        className="fixed top-0 left-0 w-10 h-10 border border-primary/50 bg-[rgba(254,188,17,var(--bg-opacity))] rounded-full pointer-events-none z-[99] hidden md:block"
+        className="fixed top-0 left-0 w-10 h-10 border border-primary/50 bg-[rgba(254,188,17,var(--bg-opacity))] rounded-full pointer-events-none z-[9998] hidden md:block"
       />
     </>
   );
