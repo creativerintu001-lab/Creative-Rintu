@@ -25,7 +25,7 @@ export default function Navbar() {
     { name: 'About', href: '/#about' },
     { name: 'Portfolio', href: '/#portfolio' },
     { name: 'Services', href: '/#services' },
-    { name: 'Calendar', href: '/calendar' },
+    { name: 'Booking', href: '/calendar' },
   ];
 
   return (
