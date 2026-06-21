@@ -46,7 +46,7 @@ export default function Portfolio() {
                 transition={{ duration: 0.7, delay: 0.1 }}
                 className={`group cursor-pointer ${isEven ? 'md:-translate-y-16' : 'md:translate-y-16'}`}
               >
-                <div className="relative overflow-hidden rounded-[2rem] aspect-[4/5] bg-bg-secondary mb-8 border border-white/5">
+                <div className="relative overflow-hidden rounded-[2rem] aspect-[1798/1080] bg-bg-secondary mb-8 border border-white/5">
                   <motion.div 
                     whileHover={{ scale: 1.05 }}
                     transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}

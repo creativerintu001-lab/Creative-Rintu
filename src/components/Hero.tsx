@@ -15,8 +15,6 @@ export default function Hero() {
     restDelta: 0.001
   });
 
-  const y1 = useTransform(smoothProgress, [0, 1], [0, 200]);
-  const y2 = useTransform(smoothProgress, [0, 1], [0, -150]);
   const opacity = useTransform(smoothProgress, [0, 0.8], [1, 0]);
   const scale = useTransform(smoothProgress, [0, 1], [1, 0.9]);
 
@@ -75,14 +73,6 @@ export default function Hero() {
         </motion.div>
       </motion.div>
 
-      {/* Floating Elements for Parallax */}
-      <motion.div style={{ y: y1 }} className="absolute top-[20%] left-[5%] w-48 h-64 md:w-64 md:h-80 rounded-2xl overflow-hidden hidden lg:block opacity-60 hover:opacity-100 transition-opacity duration-500 rotate-[-12deg] shadow-2xl">
-        <img src="https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&q=80&w=600" className="w-full h-full object-cover" alt="Floating Work 1" />
-      </motion.div>
-
-      <motion.div style={{ y: y2 }} className="absolute bottom-[10%] right-[8%] w-56 h-56 md:w-72 md:h-72 rounded-full overflow-hidden hidden lg:block opacity-50 hover:opacity-100 transition-opacity duration-500 rotate-[15deg] shadow-2xl">
-        <img src="https://images.unsplash.com/photo-1600132806370-bf17e65e942f?auto=format&fit=crop&q=80&w=600" className="w-full h-full object-cover scale-150" alt="Floating Work 2" />
-      </motion.div>
     </section>
   );
 }
