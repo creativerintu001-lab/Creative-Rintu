@@ -806,7 +806,7 @@ export default function CalendarPage() {
                   <button
                     onClick={submitCreateEvent}
                     disabled={actionLoading}
-                    className="flex-1 py-3.5 rounded-xl bg-primary hover:bg-white hover:text-bg-main text-bg-main text-sm uppercase tracking-wider font-bold transition-all cursor-pointer flex items-center justify-center gap-2"
+                    className="flex-1 py-3.5 rounded-xl bg-[#00E676] hover:bg-white text-[#0B0B0C] text-sm uppercase tracking-wider font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-[#00E676]/20 disabled:opacity-50"
                   >
                     {actionLoading ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
                     Book Now
