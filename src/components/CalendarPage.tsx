@@ -97,6 +97,8 @@ export default function CalendarPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [eventToDelete, setEventToDelete] = useState<CalendarEvent | null>(null);
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [lastBookedEvent, setLastBookedEvent] = useState<(CalendarEvent & { syncStatus?: 'google' | 'local' }) | null>(null);
 
   // Time slots for booking
   const TIME_SLOTS = [
@@ -311,16 +313,22 @@ export default function CalendarPage() {
             throw new Error('Google Calendar write API error occurred.');
           }
 
+          setLastBookedEvent({ ...newEvent, syncStatus: 'google' });
+          setShowSuccessModal(true);
           showTemporaryMessage('success', `Successfully booked: "${bookingTitle}" directly on your Google Calendar!`);
           await fetchMonthEvents();
         } catch (apiErr: any) {
           console.warn('Google Calendar API booking failed, booking locally as fallback:', apiErr);
           setLocalEvents(prev => [...prev, newEvent]);
+          setLastBookedEvent({ ...newEvent, syncStatus: 'local' });
+          setShowSuccessModal(true);
           showTemporaryMessage('success', `Booked successfully! (Google Calendar Sync pending, saved locally: "${bookingTitle}")`);
         }
       } else {
         // Unauthenticated fallback - write to localStorage & notify
         setLocalEvents(prev => [...prev, newEvent]);
+        setLastBookedEvent({ ...newEvent, syncStatus: 'local' });
+        setShowSuccessModal(true);
         showTemporaryMessage('success', `Consultation request successfully submitted! Rintu has reserved your reservation. ${guestEmail ? `An email invitation has also been sent to "${guestEmail}".` : ''}`);
       }
     } catch (err: any) {
@@ -858,6 +866,102 @@ export default function CalendarPage() {
                     Cancel Event
                   </button>
                 </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* Booking Success Modal - "Success Consultation is in front of screen" */}
+        <AnimatePresence>
+          {showSuccessModal && lastBookedEvent && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/95 backdrop-blur-md">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, y: 30 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: 30 }}
+                transition={{ type: "spring", damping: 25, stiffness: 120 }}
+                className="bg-bg-secondary p-8 md:p-10 rounded-[2.5rem] border border-primary/20 max-w-xl w-full shadow-2xl relative overflow-hidden text-center"
+              >
+                {/* Background ambient glow behind checkmark */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
+
+                {/* Animated checkmark container */}
+                <div className="relative mx-auto w-20 h-20 bg-primary/10 rounded-full border border-primary/30 flex items-center justify-center text-primary mb-6 animate-bounce">
+                  <Check size={40} strokeWidth={2.5} />
+                </div>
+
+                <h3 className="font-display text-3xl md:text-4xl font-extrabold text-white mb-2">
+                  Success
+                </h3>
+                <h4 className="font-serif text-lg md:text-xl text-primary italic font-light mb-6">
+                  Consultation Booked Successfully!
+                </h4>
+
+                <p className="text-text-muted text-sm font-light mb-8 max-w-md mx-auto">
+                  {lastBookedEvent.syncStatus === 'google'
+                    ? "Your consultation slot has been confirmed and synchronized directly with your authentic Google Calendar!"
+                    : "Outstanding! Rintu has received your reservation request and populated it locally in your browser scheduler."}
+                </p>
+
+                <div className="bg-white/[0.02] border border-white/5 p-6 rounded-3xl mb-8 space-y-4 text-left text-sm font-light">
+                  <div className="flex justify-between items-start border-b border-white/5 pb-3">
+                    <span className="text-text-muted text-xs uppercase tracking-wider shrink-0 mr-3">Consultation</span>
+                    <span className="font-semibold text-white text-right break-words">{lastBookedEvent.summary}</span>
+                  </div>
+                  
+                  <div className="flex justify-between items-start border-b border-white/5 pb-3">
+                    <span className="text-text-muted text-xs uppercase tracking-wider shrink-0 mr-3">Date</span>
+                    <span className="font-semibold text-primary text-right">
+                      {lastBookedEvent.start?.dateTime ? (
+                        new Date(lastBookedEvent.start.dateTime).toLocaleDateString([], { 
+                          weekday: 'long', 
+                          month: 'long', 
+                          day: 'numeric', 
+                          year: 'numeric' 
+                        })
+                      ) : 'Selected Date'}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between items-start border-b border-white/5 pb-3">
+                    <span className="text-text-muted text-xs uppercase tracking-wider shrink-0 mr-3">Time Slot</span>
+                    <span className="font-mono text-white text-right">
+                      {lastBookedEvent.start?.dateTime ? (
+                        new Date(lastBookedEvent.start.dateTime).toLocaleTimeString([], { 
+                          hour: '2-digit', 
+                          minute: '2-digit' 
+                        })
+                      ) : ''}
+                      {" "}({bookingDuration} minutes)
+                    </span>
+                  </div>
+
+                  {guestEmail && (
+                    <div className="flex justify-between items-start border-b border-white/5 pb-3">
+                      <span className="text-text-muted text-xs uppercase tracking-wider shrink-0 mr-3">Invitee Email</span>
+                      <span className="font-mono text-white text-right break-all">{guestEmail}</span>
+                    </div>
+                  )}
+
+                  {lastBookedEvent.description && (
+                    <div>
+                      <span className="text-text-muted text-xs uppercase tracking-wider block mb-1">Notes</span>
+                      <span className="text-xs text-white/70 italic block max-h-24 overflow-y-auto pr-2">
+                        {lastBookedEvent.description}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  onClick={() => {
+                    setShowSuccessModal(false);
+                    setLastBookedEvent(null);
+                  }}
+                  className="w-full py-4 rounded-2xl bg-primary hover:bg-white text-bg-main hover:text-bg-main font-bold text-sm uppercase tracking-wider transition-all duration-300 cursor-pointer shadow-lg shadow-primary/10 hover:shadow-white/10"
+                >
+                  Back to Scheduler
+                </button>
               </motion.div>
             </div>
           )}
