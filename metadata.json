@@ -1,0 +1,6 @@
+{
+  "name": "CreativeRintu Portfolio",
+  "description": "Graphic Design Portfolio for CreativeRintu. Dark Luxury theme, Framer inspired, responsive UI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

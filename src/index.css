@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&family=Playfair+Display:ital@1&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", var(--font-sans);
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  
+  --color-primary: #FEBC11;
+  --color-primary-hover: #e0a50f;
+  --color-bg-main: #000000;
+  --color-bg-secondary: #0a0a0a;
+  --color-text-main: #FFFFFF;
+  --color-text-muted: #BDBDBD;
+}
+
+@layer base {
+  body {
+    @apply bg-bg-main text-text-main font-sans antialiased;
+    scroll-behavior: smooth;
+    cursor: none; /* For custom cursor */
+  }
+}

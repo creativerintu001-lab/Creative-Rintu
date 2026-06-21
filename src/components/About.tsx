@@ -1,0 +1,93 @@
+import { motion, useScroll, useTransform } from 'motion/react';
+import { useRef } from 'react';
+
+export default function About() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"]
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], [100, -100]);
+
+  return (
+    <section id="about" ref={containerRef} className="py-32 px-4 md:px-8 relative bg-bg-main overflow-hidden">
+      <div className="max-w-[1400px] mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="mb-20 text-center"
+        >
+          <h2 className="font-display text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight">
+            Design that <span className="text-white/40 italic font-light font-serif">converts</span>
+          </h2>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Main Info Box */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.1 }}
+            className="md:col-span-2 bg-bg-secondary rounded-[2rem] p-10 md:p-14 border border-white/5 relative overflow-hidden group"
+          >
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/20 transition-colors duration-700" />
+            
+            <h3 className="font-display text-3xl font-bold mb-6">Hello, I'm CreativeRintu</h3>
+            <p className="text-text-muted text-lg leading-relaxed font-light mb-8 max-w-xl">
+              With over half a decade in the creative industry, I've partnered with ambitious startups and established enterprises to craft visual identities that aren't just beautiful, but strategically built to communicate core brand messages and drive engagement.
+            </p>
+            <p className="text-text-muted text-lg leading-relaxed font-light max-w-xl">
+              I believe in a collaborative approach where aesthetics meet purpose. Whether it's a sleek minimalist logo or a comprehensive packaging system, every design decision is intentional.
+            </p>
+          </motion.div>
+
+          {/* Stat Box 1 */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="bg-bg-secondary rounded-[2rem] p-10 border border-white/5 flex flex-col justify-center items-center text-center group overflow-hidden relative"
+          >
+            <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="font-display text-7xl font-bold text-white mb-4">5+</div>
+            <div className="text-sm text-text-muted tracking-widest uppercase font-medium">Years Experience</div>
+          </motion.div>
+
+          {/* Stat Box 2 */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="bg-bg-secondary rounded-[2rem] p-10 border border-white/5 flex flex-col justify-center items-center text-center group overflow-hidden relative"
+          >
+             <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="font-display text-7xl font-bold text-white mb-4">200</div>
+            <div className="text-sm text-text-muted tracking-widest uppercase font-medium">Projects Delivered</div>
+          </motion.div>
+
+          {/* Image Box */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="md:col-span-2 bg-bg-secondary rounded-[2rem] border border-white/5 overflow-hidden h-[300px] relative group"
+          >
+            <img 
+              src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&q=80&w=1200" 
+              alt="Creative Workspace" 
+              className="w-full h-full object-cover filter contrast-125 saturate-50 group-hover:scale-105 transition-transform duration-1000"
+            />
+            <div className="absolute inset-0 bg-black/40 mix-blend-overlay group-hover:bg-black/20 transition-colors duration-1000" />
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
