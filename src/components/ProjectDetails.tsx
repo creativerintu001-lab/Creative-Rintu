@@ -52,10 +52,11 @@ export default function ProjectDetails() {
           <span className="px-4 py-1.5 rounded-full border border-primary/20 text-primary text-sm font-medium tracking-wide uppercase inline-block mb-6 bg-primary/5">
             {project.category}
           </span>
-          <h1 className="font-display text-5xl md:text-7xl font-bold mb-12 tracking-tight">{project.title}</h1>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16">
             <div className="md:col-span-2">
+              <h1 className="font-display text-5xl md:text-7xl font-bold mb-12 tracking-tight">{project.title}</h1>
+              
               <h3 className="text-3xl font-display font-bold mb-6">Project Overview</h3>
               <p className="text-text-muted text-lg leading-relaxed font-light">
                 {project.description || 'Detailed project overview coming soon. This project was focused on creating a modern, enduring visual language.'}
