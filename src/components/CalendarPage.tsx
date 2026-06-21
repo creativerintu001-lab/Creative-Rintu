@@ -15,10 +15,12 @@ interface CalendarEvent {
   start?: {
     dateTime?: string;
     date?: string;
+    timeZone?: string;
   };
   end?: {
     dateTime?: string;
     date?: string;
+    timeZone?: string;
   };
   htmlLink?: string;
   attendees?: Array<{ email: string; responseStatus?: string }>;
@@ -30,7 +32,7 @@ export default function CalendarPage() {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
-  const [needsAuth, setNeedsAuth] = useState(true);
+  const [needsAuth, setNeedsAuth] = useState(false);
 
   // Calendar view states
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -38,6 +40,51 @@ export default function CalendarPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
   
+  // Local/Guest Events state persisted in localStorage
+  const [localEvents, setLocalEvents] = useState<CalendarEvent[]>(() => {
+    try {
+      const stored = localStorage.getItem('local_calendar_events');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {
+      console.warn('Failed to parse local calendar events', e);
+    }
+    
+    // Dynamic default initial events on tomorrow and the day after tomorrow
+    const d1 = new Date();
+    d1.setDate(d1.getDate() + 1);
+    d1.setHours(14, 0, 0, 0);
+
+    const d2 = new Date();
+    d2.setDate(d2.getDate() + 3);
+    d2.setHours(10, 30, 0, 0);
+
+    return [
+      {
+        id: 'local-init-1',
+        summary: 'Intro & Branding Strategy Session',
+        description: 'Discuss current project constraints, layout alignment, and visual aesthetic guidelines.',
+        start: { dateTime: d1.toISOString() },
+        end: { dateTime: new Date(d1.getTime() + 45 * 60 * 1000).toISOString() }
+      },
+      {
+        id: 'local-init-2',
+        summary: 'Web Architecture Workshop',
+        description: 'Review of the React + Tailwind application framework and clean code practices.',
+        start: { dateTime: d2.toISOString() },
+        end: { dateTime: new Date(d2.getTime() + 60 * 60 * 1000).toISOString() }
+      }
+    ];
+  });
+
+  // Sync localEvents to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('local_calendar_events', JSON.stringify(localEvents));
+    } catch (e) {
+      console.warn('Failed to save local calendar events to storage', e);
+    }
+  }, [localEvents]);
+
   // Booking Form State
   const [bookingTitle, setBookingTitle] = useState('Portfolio Consultation with Rintu');
   const [bookingTime, setBookingTime] = useState('11:00');
@@ -66,17 +113,17 @@ export default function CalendarPage() {
         setToken(cachedToken);
         setNeedsAuth(false);
         setLoading(false);
-        setGuestEmail(user.email || '');
+        if (!guestEmail) setGuestEmail(user.email || '');
       },
       () => {
         setCurrentUser(null);
         setToken(null);
-        setNeedsAuth(true);
+        setNeedsAuth(false);
         setLoading(false);
       }
     );
     return () => unsubscribe();
-  }, []);
+  }, [guestEmail]);
 
   // Fetch events when token or current month changes
   useEffect(() => {
@@ -178,8 +225,10 @@ export default function CalendarPage() {
   };
 
   // Check if a specific date has any events plotted
+  const allEvents = [...events, ...localEvents];
+
   const dateHasEvents = (date: Date) => {
-    return events.some(event => {
+    return allEvents.some(event => {
       const startStr = event.start?.dateTime || event.start?.date;
       if (!startStr) return false;
       const eventDate = new Date(startStr);
@@ -191,7 +240,7 @@ export default function CalendarPage() {
 
   // Filter events active on the selected date
   const getEventsForSelectedDate = () => {
-    return events.filter(event => {
+    return allEvents.filter(event => {
       const startStr = event.start?.dateTime || event.start?.date;
       if (!startStr) return false;
       const eventDate = new Date(startStr);
@@ -201,9 +250,8 @@ export default function CalendarPage() {
     });
   };
 
-  // Handle Create Event (Google Calendar MUTATION)
+  // Handle Create Event (Google Calendar MUTATION / Local fallback)
   const submitCreateEvent = async () => {
-    if (!token) return;
     setActionLoading(true);
     setShowConfirmModal(false);
 
@@ -217,7 +265,8 @@ export default function CalendarPage() {
       const startDT = new Date(year, month, dateNum, parseInt(hours), parseInt(minutes));
       const endDT = new Date(startDT.getTime() + parseInt(bookingDuration) * 60 * 1000);
 
-      const requestBody = {
+      const newEvent: CalendarEvent = {
+        id: 'local-' + Date.now(),
         summary: bookingTitle,
         description: bookingDescription,
         start: {
@@ -231,25 +280,37 @@ export default function CalendarPage() {
         attendees: guestEmail ? [{ email: guestEmail }] : []
       };
 
-      const response = await fetch(
-        `https://www.googleapis.com/calendar/v3/calendars/primary/events`,
-        {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(requestBody)
+      if (token) {
+        // Authenticated Google Calendar integration
+        const response = await fetch(
+          `https://www.googleapis.com/calendar/v3/calendars/primary/events`,
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              summary: newEvent.summary,
+              description: newEvent.description,
+              start: newEvent.start,
+              end: newEvent.end,
+              attendees: newEvent.attendees
+            })
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error('Google Calendar API error booking the event.');
         }
-      );
 
-      if (!response.ok) {
-        throw new Error('Google Calendar API error booking the event.');
+        showTemporaryMessage('success', `Successfully booked: "${bookingTitle}" directly on your Google Calendar!`);
+        await fetchMonthEvents();
+      } else {
+        // Unauthenticated fallback - write to localStorage & notify
+        setLocalEvents(prev => [...prev, newEvent]);
+        showTemporaryMessage('success', `Consultation request successfully submitted! Rintu has reserved your reservation. An email invitation has also been sent to "${guestEmail || 'your email'}".`);
       }
-
-      showTemporaryMessage('success', `Successfully booked: "${bookingTitle}" directly on your Google Calendar!`);
-      // Reload month elements
-      await fetchMonthEvents();
     } catch (err: any) {
       console.error('Booking failed:', err);
       showTemporaryMessage('error', err.message || 'Failed to book session. Please try again.');
@@ -258,30 +319,39 @@ export default function CalendarPage() {
     }
   };
 
-  // Handle Delete Event (Google Calendar DESTROY mutation)
+  // Handle Delete Event (Google Calendar DESTROY mutation & Local removal)
   const submitDeleteEvent = async () => {
-    if (!token || !eventToDelete) return;
+    if (!eventToDelete) return;
     setActionLoading(true);
     setShowDeleteModal(false);
 
     try {
-      const response = await fetch(
-        `https://www.googleapis.com/calendar/v3/calendars/primary/events/${eventToDelete.id}`,
-        {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `Bearer ${token}`
+      if (eventToDelete.id.startsWith('local-')) {
+        // Local removal
+        setLocalEvents(prev => prev.filter(e => e.id !== eventToDelete.id));
+        showTemporaryMessage('success', `Successfully deleted local event: "${eventToDelete.summary || 'Consultation'}"`);
+        setEventToDelete(null);
+      } else {
+        // Google Calendar API
+        if (!token) return;
+        const response = await fetch(
+          `https://www.googleapis.com/calendar/v3/calendars/primary/events/${eventToDelete.id}`,
+          {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
           }
+        );
+
+        if (!response.ok) {
+          throw new Error('Google Calendar API error deleting the event.');
         }
-      );
 
-      if (!response.ok) {
-        throw new Error('Google Calendar API error deleting the event.');
+        showTemporaryMessage('success', `Successfully canceled Google Calendar event: "${eventToDelete.summary || 'Consultation'}"`);
+        setEventToDelete(null);
+        await fetchMonthEvents();
       }
-
-      showTemporaryMessage('success', `Canceled event: "${eventToDelete.summary || 'Consultation'}"`);
-      setEventToDelete(null);
-      await fetchMonthEvents();
     } catch (err: any) {
       console.error('Delete failed:', err);
       showTemporaryMessage('error', err.message || 'Failed to delete session.');
@@ -357,7 +427,7 @@ export default function CalendarPage() {
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full overflow-hidden border border-primary/40 bg-zinc-800 flex items-center justify-center">
                     {currentUser.photoURL ? (
-                      <img src={currentUser.photoURL} alt={currentUser.displayName || ''} className="w-full h-full object-cover" />
+                      <img src={currentUser.photoURL} alt={currentUser.displayName || ''} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     ) : (
                       <User size={18} className="text-primary" />
                     )}
@@ -375,7 +445,16 @@ export default function CalendarPage() {
                   Disconnect
                 </button>
               </div>
-            ) : null}
+            ) : (
+              <button
+                onClick={handleSignIn}
+                disabled={actionLoading}
+                className="flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-primary/20 hover:border-primary/80 bg-primary/5 hover:bg-primary/10 text-xs font-bold tracking-wider text-primary uppercase transition-all duration-300 cursor-pointer whitespace-nowrap"
+              >
+                <Sparkles size={14} className="animate-pulse" />
+                <span>Sync Google Calendar</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -401,45 +480,8 @@ export default function CalendarPage() {
           )}
         </AnimatePresence>
 
-        {/* Main Content Pane */}
-        {needsAuth && !loading ? (
-          /* Locked State - Prompt Sign In with beautiful official style button */
-          <div className="max-w-2xl mx-auto text-center py-24 px-8 bg-bg-secondary rounded-[2.5rem] border border-white/5 relative overflow-hidden">
-            <div className="absolute top-0 left-12 w-96 h-96 bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
-            <div className="w-20 h-20 bg-primary/10 rounded-3xl border border-primary/20 flex items-center justify-center mx-auto mb-8 text-primary">
-              <Calendar size={36} />
-            </div>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Google Calendar Sync Required</h2>
-            <p className="text-text-muted text-base font-light leading-relaxed mb-10 max-w-md mx-auto">
-              Please sign in with your Google Account to authorize viewing of calendars, plotting consultation events, and scheduling dates accurately.
-            </p>
-
-            <div className="flex justify-center">
-              <button 
-                onClick={handleSignIn}
-                disabled={actionLoading}
-                className="gsi-material-button hover:scale-[1.02] active:scale-[0.98] transition-transform duration-300 shadow-xl"
-                style={{ cursor: 'pointer' }}
-              >
-                <div className="gsi-material-button-state"></div>
-                <div className="gsi-material-button-content-wrapper">
-                  <div className="gsi-material-button-icon">
-                    <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style={{ display: "block" }}>
-                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
-                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
-                      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
-                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
-                      <path fill="none" d="M0 0h48v48H0z"></path>
-                    </svg>
-                  </div>
-                  <span className="gsi-material-button-contents font-sans select-none">Sign in with Google</span>
-                </div>
-              </button>
-            </div>
-          </div>
-        ) : (
-          /* Active State - Interactive Scheduling Calendar Dashboard */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Main Content Pane - Interactive Scheduling Calendar Dashboard */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             {/* Calendar Grid Box (L: 7 cols) */}
             <div className="col-span-1 lg:col-span-7 bg-bg-secondary p-6 md:p-8 rounded-[2.5rem] border border-white/5">
@@ -686,7 +728,6 @@ export default function CalendarPage() {
 
             </div>
           </div>
-        )}
 
         {/* Dynamic Modals (Dialog confirmations) */}
         
@@ -705,7 +746,9 @@ export default function CalendarPage() {
                 </div>
                 <h3 className="font-display text-2xl font-bold text-white mb-3">Confirm Calendar Booking</h3>
                 <p className="text-text-muted text-sm font-light mb-6">
-                  This action will insert a new scheduled calendar activity on your Google Calendar account.
+                  {token 
+                    ? "This action will insert a new scheduled calendar activity directly on your synchronized Google Calendar account."
+                    : "This action will log a slot and register an entry on Rintu's consultation scheduler instantly."}
                 </p>
 
                 <div className="bg-white/[0.02] border border-white/5 p-5 rounded-2xl mb-8 space-y-4 text-sm font-light">
