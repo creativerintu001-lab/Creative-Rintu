@@ -35,11 +35,11 @@ export default function Contact() {
               transition={{ delay: 0.2 }}
               className="flex flex-col gap-6"
             >
-              <a href="mailto:hello@creativerintu.com" className="flex items-center gap-4 text-xl hover:text-primary transition-colors group w-fit">
+              <a href="mailto:creativerintu001@gmail.com" className="flex items-center gap-4 text-xl hover:text-primary transition-colors group w-fit">
                 <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-primary">
                   <Mail size={20} />
                 </div>
-                hello@creativerintu.com
+                creativerintu001@gmail.com
               </a>
               <a href="https://wa.me/1234567890" target="_blank" rel="noreferrer" className="flex items-center gap-4 text-xl hover:text-primary transition-colors group w-fit">
                 <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-primary">
@@ -56,7 +56,7 @@ export default function Contact() {
             viewport={{ once: true }}
             className="bg-bg-secondary p-8 md:p-12 rounded-3xl border border-white/5"
           >
-            <form action="https://formsubmit.co/hello@creativerintu.com" method="POST" className="flex flex-col gap-6">
+            <form action="https://formsubmit.co/creativerintu001@gmail.com" method="POST" className="flex flex-col gap-6">
               {/* Optional: Add hidden fields here if needed in future (e.g., _captcha, _next) */}
               <input type="hidden" name="_subject" value="New Portfolio Inquiry!" />
               
