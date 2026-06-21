@@ -6,20 +6,39 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
     
-    // Simulate network request
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/hello@creativerintu.com", {
+        method: "POST",
+        headers: { 
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify(data),
+      });
       
-      // Reset after 3 seconds
-      setTimeout(() => {
-        setIsSubmitted(false);
-      }, 3000);
-    }, 1000);
+      if (response.ok) {
+        setIsSubmitted(true);
+        form.reset();
+        
+        setTimeout(() => {
+          setIsSubmitted(false);
+        }, 3000);
+      } else {
+        console.error("Form submission failed");
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -55,11 +74,11 @@ export default function Contact() {
               transition={{ delay: 0.2 }}
               className="flex flex-col gap-6"
             >
-              <a href="mailto:creativerintu001@gmail.com" className="flex items-center gap-4 text-xl hover:text-primary transition-colors group w-fit">
+              <a href="mailto:hello@creativerintu.com" className="flex items-center gap-4 text-xl hover:text-primary transition-colors group w-fit">
                 <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-primary">
                   <Mail size={20} />
                 </div>
-                creativerintu001@gmail.com
+                hello@creativerintu.com
               </a>
               <a href="https://wa.me/1234567890" target="_blank" rel="noreferrer" className="flex items-center gap-4 text-xl hover:text-primary transition-colors group w-fit">
                 <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-primary">
@@ -82,6 +101,7 @@ export default function Contact() {
                   <label className="block text-sm font-medium text-text-muted mb-2">Name</label>
                   <input 
                     required
+                    name="name"
                     type="text" 
                     className="w-full bg-bg-main border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-primary transition-colors"
                     placeholder="John Doe"
@@ -91,17 +111,18 @@ export default function Contact() {
                   <label className="block text-sm font-medium text-text-muted mb-2">Email</label>
                   <input 
                     required
+                    name="email"
                     type="email" 
                     className="w-full bg-bg-main border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-primary transition-colors"
-                    placeholder="john@example.com"
+                    placeholder="hello@example.com"
                   />
                 </div>
               </div>
               
               <div>
                 <label className="block text-sm font-medium text-text-muted mb-2">Service Needed</label>
-                <select className="w-full bg-bg-main border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-primary transition-colors appearance-none" required>
-                  <option value="" disabled selected hidden>Select a service</option>
+                <select name="service" className="w-full bg-bg-main border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-primary transition-colors appearance-none" required defaultValue="">
+                  <option value="" disabled hidden>Select a service</option>
                   <option>Brand Identity</option>
                   <option>Logo Design</option>
                   <option>Packaging Design</option>
@@ -113,6 +134,7 @@ export default function Contact() {
                 <label className="block text-sm font-medium text-text-muted mb-2">Project Details</label>
                 <textarea 
                   required
+                  name="message"
                   rows={4}
                   className="w-full bg-bg-main border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-primary transition-colors resize-none"
                   placeholder="Tell me about your project..."
