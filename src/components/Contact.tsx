@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { ArrowUpRight, Mail } from 'lucide-react';
+import { ArrowUpRight, Mail, Calendar } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function Contact() {
   return (
@@ -47,6 +48,13 @@ export default function Contact() {
                 </div>
                 WhatsApp Message
               </a>
+              <Link to="/calendar" className="flex items-center gap-4 text-xl hover:text-primary transition-colors group w-fit">
+                <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-primary text-primary">
+                  <Calendar size={20} />
+                </div>
+                <span>Book on Google Calendar</span>
+                <ArrowUpRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
+              </Link>
             </motion.div>
           </div>
 

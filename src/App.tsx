@@ -10,6 +10,7 @@ import Footer from './components/Footer';
 import CustomCursor from './components/CustomCursor';
 import ProjectDetails from './components/ProjectDetails';
 import AllProjects from './components/AllProjects';
+import CalendarPage from './components/CalendarPage';
 
 function Home() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/project/:id" element={<ProjectDetails />} />
             <Route path="/projects" element={<AllProjects />} />
+            <Route path="/calendar" element={<CalendarPage />} />
           </Routes>
           <Footer />
         </div>

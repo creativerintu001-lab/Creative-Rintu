@@ -1,0 +1,812 @@
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { useNavigate } from 'react-router-dom';
+import { 
+  ArrowLeft, Calendar, Clock, Mail, Trash2, 
+  Plus, Check, AlertCircle, Sparkles, User, Loader2, Info
+} from 'lucide-react';
+import { initAuth, googleSignIn, logout, getAccessToken } from '../lib/firebaseAuth';
+import { User as FirebaseUser } from 'firebase/auth';
+
+interface CalendarEvent {
+  id: string;
+  summary?: string;
+  description?: string;
+  start?: {
+    dateTime?: string;
+    date?: string;
+  };
+  end?: {
+    dateTime?: string;
+    date?: string;
+  };
+  htmlLink?: string;
+  attendees?: Array<{ email: string; responseStatus?: string }>;
+}
+
+export default function CalendarPage() {
+  const navigate = useNavigate();
+  const [currentUser, setCurrentUser] = useState<FirebaseUser | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [needsAuth, setNeedsAuth] = useState(true);
+
+  // Calendar view states
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [loadingEvents, setLoadingEvents] = useState(false);
+  
+  // Booking Form State
+  const [bookingTitle, setBookingTitle] = useState('Portfolio Consultation with Rintu');
+  const [bookingTime, setBookingTime] = useState('11:00');
+  const [bookingDuration, setBookingDuration] = useState('45'); // Minutes
+  const [bookingDescription, setBookingDescription] = useState('Let\'s connect to discuss custom branding, typography architectures, and premium visual layout systems.');
+  const [guestEmail, setGuestEmail] = useState('');
+  
+  // Custom Confirmation Modal/Dialog States
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [eventToDelete, setEventToDelete] = useState<CalendarEvent | null>(null);
+  const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Time slots for booking
+  const TIME_SLOTS = [
+    '09:00', '10:00', '11:00', '12:00', 
+    '13:00', '14:00', '15:00', '16:00', '17:00'
+  ];
+
+  // Auth Initialization on Mount
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const unsubscribe = initAuth(
+      (user, cachedToken) => {
+        setCurrentUser(user);
+        setToken(cachedToken);
+        setNeedsAuth(false);
+        setLoading(false);
+        setGuestEmail(user.email || '');
+      },
+      () => {
+        setCurrentUser(null);
+        setToken(null);
+        setNeedsAuth(true);
+        setLoading(false);
+      }
+    );
+    return () => unsubscribe();
+  }, []);
+
+  // Fetch events when token or current month changes
+  useEffect(() => {
+    if (token) {
+      fetchMonthEvents();
+    }
+  }, [token, currentDate]);
+
+  const fetchMonthEvents = async () => {
+    if (!token) return;
+    setLoadingEvents(true);
+    try {
+      // Get start and end of the current month
+      const startOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).toISOString();
+      const endOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0, 23, 59, 59).toISOString();
+
+      const response = await fetch(
+        `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(startOfMonth)}&timeMax=${encodeURIComponent(endOfMonth)}&singleEvents=true&orderBy=startTime&maxResults=100`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          // Token expired or invalid, prompt login
+          setNeedsAuth(true);
+          return;
+        }
+        throw new Error('Failed to fetch calendar events from Google API.');
+      }
+
+      const data = await response.json();
+      setEvents(data.items || []);
+    } catch (err: any) {
+      console.error('Error fetching calendar events:', err);
+      showTemporaryMessage('error', err.message || 'Failed to retrieve events.');
+    } finally {
+      setLoadingEvents(false);
+    }
+  };
+
+  const handleSignIn = async () => {
+    setActionLoading(true);
+    setMsg(null);
+    try {
+      const result = await googleSignIn();
+      if (result) {
+        setCurrentUser(result.user);
+        setToken(result.accessToken);
+        setNeedsAuth(false);
+        setGuestEmail(result.user.email || '');
+        showTemporaryMessage('success', 'Successfully signed in with Google Calendar access!');
+      }
+    } catch (error: any) {
+      console.error('Sign-in failed:', error);
+      showTemporaryMessage('error', 'Google authentication failed or canceled.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setActionLoading(true);
+    try {
+      await logout();
+      setCurrentUser(null);
+      setToken(null);
+      setNeedsAuth(true);
+      setEvents([]);
+      showTemporaryMessage('success', 'Signed out successfully.');
+    } catch (error) {
+      console.error('Sign-out error:', error);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const showTemporaryMessage = (type: 'success' | 'error', text: string) => {
+    setMsg({ type, text });
+    setTimeout(() => {
+      setMsg(null);
+    }, 6000);
+  };
+
+  // Helper date function
+  const getDaysInMonth = (date: Date) => {
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const firstDay = new Date(year, month, 1).getDay(); // Day of week (0-6)
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    return { firstDay, totalDays };
+  };
+
+  const changeMonth = (direction: number) => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + direction, 1));
+  };
+
+  // Check if a specific date has any events plotted
+  const dateHasEvents = (date: Date) => {
+    return events.some(event => {
+      const startStr = event.start?.dateTime || event.start?.date;
+      if (!startStr) return false;
+      const eventDate = new Date(startStr);
+      return eventDate.getDate() === date.getDate() &&
+             eventDate.getMonth() === date.getMonth() &&
+             eventDate.getFullYear() === date.getFullYear();
+    });
+  };
+
+  // Filter events active on the selected date
+  const getEventsForSelectedDate = () => {
+    return events.filter(event => {
+      const startStr = event.start?.dateTime || event.start?.date;
+      if (!startStr) return false;
+      const eventDate = new Date(startStr);
+      return eventDate.getDate() === selectedDate.getDate() &&
+             eventDate.getMonth() === selectedDate.getMonth() &&
+             eventDate.getFullYear() === selectedDate.getFullYear();
+    });
+  };
+
+  // Handle Create Event (Google Calendar MUTATION)
+  const submitCreateEvent = async () => {
+    if (!token) return;
+    setActionLoading(true);
+    setShowConfirmModal(false);
+
+    try {
+      // Assemble selected date & time
+      const year = selectedDate.getFullYear();
+      const month = selectedDate.getMonth();
+      const dateNum = selectedDate.getDate();
+      
+      const [hours, minutes] = bookingTime.split(':');
+      const startDT = new Date(year, month, dateNum, parseInt(hours), parseInt(minutes));
+      const endDT = new Date(startDT.getTime() + parseInt(bookingDuration) * 60 * 1000);
+
+      const requestBody = {
+        summary: bookingTitle,
+        description: bookingDescription,
+        start: {
+          dateTime: startDT.toISOString(),
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+        },
+        end: {
+          dateTime: endDT.toISOString(),
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+        },
+        attendees: guestEmail ? [{ email: guestEmail }] : []
+      };
+
+      const response = await fetch(
+        `https://www.googleapis.com/calendar/v3/calendars/primary/events`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(requestBody)
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Google Calendar API error booking the event.');
+      }
+
+      showTemporaryMessage('success', `Successfully booked: "${bookingTitle}" directly on your Google Calendar!`);
+      // Reload month elements
+      await fetchMonthEvents();
+    } catch (err: any) {
+      console.error('Booking failed:', err);
+      showTemporaryMessage('error', err.message || 'Failed to book session. Please try again.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Handle Delete Event (Google Calendar DESTROY mutation)
+  const submitDeleteEvent = async () => {
+    if (!token || !eventToDelete) return;
+    setActionLoading(true);
+    setShowDeleteModal(false);
+
+    try {
+      const response = await fetch(
+        `https://www.googleapis.com/calendar/v3/calendars/primary/events/${eventToDelete.id}`,
+        {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Google Calendar API error deleting the event.');
+      }
+
+      showTemporaryMessage('success', `Canceled event: "${eventToDelete.summary || 'Consultation'}"`);
+      setEventToDelete(null);
+      await fetchMonthEvents();
+    } catch (err: any) {
+      console.error('Delete failed:', err);
+      showTemporaryMessage('error', err.message || 'Failed to delete session.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const { firstDay, totalDays } = getDaysInMonth(currentDate);
+
+  // Generate calendar grid array
+  const calendarDays = [];
+  // Empty slots for previous month
+  for (let i = 0; i < firstDay; i++) {
+    calendarDays.push(null);
+  }
+  // Days of current month
+  for (let i = 1; i <= totalDays; i++) {
+    calendarDays.push(new Date(currentDate.getFullYear(), currentDate.getMonth(), i));
+  }
+
+  const selectedDateEvents = getEventsForSelectedDate();
+  const MONTHS = [
+    'January', 'February', 'March', 'April', 'May', 'June', 
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
+  return (
+    <div className="min-h-screen pt-32 pb-24 px-4 md:px-8 bg-bg-main text-text-main">
+      <div className="max-w-[1400px] mx-auto">
+        
+        {/* Navigation back button */}
+        <button 
+          onClick={() => navigate('/')}
+          className="mb-12 flex items-center gap-3 text-text-muted hover:text-white transition-colors group cursor-pointer"
+        >
+          <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center group-hover:border-white/40 transition-colors">
+            <ArrowLeft size={18} />
+          </div>
+          <span className="uppercase tracking-widest text-sm font-bold">Back to Home</span>
+        </button>
+
+        {/* Title Area */}
+        <div className="mb-16 border-b border-white/5 pb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <motion.h1 
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+              className="font-display text-5xl md:text-8xl font-bold tracking-tight mb-6"
+            >
+              Consultation <span className="text-white/40 italic font-light font-serif">Scheduler</span>
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="text-text-muted max-w-xl text-lg font-light leading-relaxed"
+            >
+              Sync your Google Calendar to visualize potential overlaps and book safe, encrypted meetings directly on our interactive scheduler system.
+            </motion.p>
+          </div>
+
+          {/* User Sign-In/Out Area */}
+          <div className="flex items-center">
+            {loading ? (
+              <div className="flex items-center gap-3 bg-bg-secondary px-6 py-4 rounded-full border border-white/5">
+                <Loader2 className="animate-spin text-primary" size={20} />
+                <span className="text-sm font-medium tracking-wide">Initializing secure auth...</span>
+              </div>
+            ) : currentUser ? (
+              <div className="flex flex-col md:flex-row items-center gap-4 bg-bg-secondary p-4 rounded-3xl border border-white/5">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full overflow-hidden border border-primary/40 bg-zinc-800 flex items-center justify-center">
+                    {currentUser.photoURL ? (
+                      <img src={currentUser.photoURL} alt={currentUser.displayName || ''} className="w-full h-full object-cover" />
+                    ) : (
+                      <User size={18} className="text-primary" />
+                    )}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-white line-clamp-1">{currentUser.displayName || 'Authorized User'}</h4>
+                    <p className="text-xs text-text-muted line-clamp-1">{currentUser.email}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleSignOut}
+                  disabled={actionLoading}
+                  className="px-5 py-2.5 rounded-full border border-white/10 hover:border-red-500 hover:text-red-500 hover:bg-red-500/5 text-xs font-semibold tracking-wider uppercase transition-all duration-300 cursor-pointer w-full md:w-auto"
+                >
+                  Disconnect
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Status notification toast */}
+        <AnimatePresence>
+          {msg && (
+            <motion.div
+              initial={{ opacity: 0, y: -20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.95 }}
+              className={`mb-12 p-5 rounded-2xl border flex items-start gap-4 max-w-2xl mx-auto ${
+                msg.type === 'success' 
+                  ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-300' 
+                  : 'bg-rose-500/5 border-rose-500/20 text-rose-300'
+              }`}
+            >
+              {msg.type === 'success' ? <Check className="shrink-0 mt-0.5" size={20} /> : <AlertCircle className="shrink-0 mt-0.5" size={20} />}
+              <div>
+                <h5 className="font-semibold text-sm mb-1">{msg.type === 'success' ? 'Success' : 'Attention Required'}</h5>
+                <p className="text-sm font-light leading-relaxed">{msg.text}</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Main Content Pane */}
+        {needsAuth && !loading ? (
+          /* Locked State - Prompt Sign In with beautiful official style button */
+          <div className="max-w-2xl mx-auto text-center py-24 px-8 bg-bg-secondary rounded-[2.5rem] border border-white/5 relative overflow-hidden">
+            <div className="absolute top-0 left-12 w-96 h-96 bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
+            <div className="w-20 h-20 bg-primary/10 rounded-3xl border border-primary/20 flex items-center justify-center mx-auto mb-8 text-primary">
+              <Calendar size={36} />
+            </div>
+            <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Google Calendar Sync Required</h2>
+            <p className="text-text-muted text-base font-light leading-relaxed mb-10 max-w-md mx-auto">
+              Please sign in with your Google Account to authorize viewing of calendars, plotting consultation events, and scheduling dates accurately.
+            </p>
+
+            <div className="flex justify-center">
+              <button 
+                onClick={handleSignIn}
+                disabled={actionLoading}
+                className="gsi-material-button hover:scale-[1.02] active:scale-[0.98] transition-transform duration-300 shadow-xl"
+                style={{ cursor: 'pointer' }}
+              >
+                <div className="gsi-material-button-state"></div>
+                <div className="gsi-material-button-content-wrapper">
+                  <div className="gsi-material-button-icon">
+                    <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style={{ display: "block" }}>
+                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                      <path fill="none" d="M0 0h48v48H0z"></path>
+                    </svg>
+                  </div>
+                  <span className="gsi-material-button-contents font-sans select-none">Sign in with Google</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* Active State - Interactive Scheduling Calendar Dashboard */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Calendar Grid Box (L: 7 cols) */}
+            <div className="col-span-1 lg:col-span-7 bg-bg-secondary p-6 md:p-8 rounded-[2.5rem] border border-white/5">
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <h2 className="font-display text-2xl font-bold">{MONTHS[currentDate.getMonth()]} {currentDate.getFullYear()}</h2>
+                  <p className="text-xs text-text-muted uppercase tracking-wider mt-1">Direct from Google Calendar</p>
+                </div>
+                <div className="flex gap-2">
+                  <button 
+                    onClick={() => changeMonth(-1)}
+                    className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:border-white transition-colors cursor-pointer"
+                  >
+                    <span>&larr;</span>
+                  </button>
+                  <button 
+                    onClick={() => changeMonth(1)}
+                    className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:border-white transition-colors cursor-pointer"
+                  >
+                    <span>&rarr;</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Day of Week headers */}
+              <div className="grid grid-cols-7 gap-2 mb-2 text-center">
+                {['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].map((day, idx) => (
+                  <span key={day} className={`text-xs font-bold tracking-widest ${idx === 0 || idx === 6 ? 'text-primary/70' : 'text-text-muted/60'}`}>{day}</span>
+                ))}
+              </div>
+
+              {/* Grid Cells */}
+              <div className="grid grid-cols-7 gap-2">
+                {loadingEvents ? (
+                  <div className="col-span-12 py-32 flex flex-col items-center justify-center">
+                    <Loader2 className="animate-spin text-primary mb-4" size={32} />
+                    <span className="text-sm text-text-muted">Fetching calendar events...</span>
+                  </div>
+                ) : (
+                  calendarDays.map((day, idx) => {
+                    if (!day) {
+                      return <div key={`empty-${idx}`} className="aspect-square bg-transparent" />;
+                    }
+
+                    const isToday = 
+                      day.getDate() === new Date().getDate() &&
+                      day.getMonth() === new Date().getMonth() &&
+                      day.getFullYear() === new Date().getFullYear();
+
+                    const isSelected = 
+                      day.getDate() === selectedDate.getDate() &&
+                      day.getMonth() === selectedDate.getMonth() &&
+                      day.getFullYear() === selectedDate.getFullYear();
+
+                    const hasGoogleEvents = dateHasEvents(day);
+
+                    return (
+                      <button
+                        key={day.toISOString()}
+                        onClick={() => setSelectedDate(day)}
+                        className={`aspect-square rounded-2xl relative flex flex-col items-center justify-center text-sm font-semibold transition-all duration-300 group cursor-pointer border ${
+                          isSelected 
+                            ? 'bg-primary text-bg-main border-primary shadow-lg shadow-primary/20 scale-[1.03]' 
+                            : isToday
+                              ? 'bg-white/5 border-primary/40 text-primary hover:bg-white/10'
+                              : 'bg-white/[0.01] border-white/5 text-white hover:bg-white/5 hover:border-white/10'
+                        }`}
+                      >
+                        <span>{day.getDate()}</span>
+                        
+                        {/* Event dot badge */}
+                        {hasGoogleEvents && (
+                          <span className={`absolute bottom-2 w-1.5 h-1.5 rounded-full ${
+                             isSelected ? 'bg-bg-main' : 'bg-primary'
+                          }`} />
+                        )}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Quick Info Bar */}
+              <div className="mt-8 flex items-center justify-between border-t border-white/5 pt-6 text-xs text-text-muted">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
+                  <span>Google Calendar Event Found</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full border border-primary/40 text-primary bg-white/5 inline-block" />
+                  <span>Today</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Event List & Schedule Request Box (R: 5 cols) */}
+            <div className="col-span-1 lg:col-span-5 flex flex-col gap-8">
+              
+              {/* Daily Schedule Card */}
+              <div className="bg-bg-secondary p-6 md:p-8 rounded-[2.5rem] border border-white/5">
+                <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/5">
+                  <div className="flex items-center gap-3">
+                    <Calendar size={20} className="text-primary animate-pulse" />
+                    <div>
+                      <h3 className="font-display font-bold text-lg text-white">Daily Schedule</h3>
+                      <p className="text-xs text-text-muted mt-0.5">
+                        {MONTHS[selectedDate.getMonth()]} {selectedDate.getDate()}, {selectedDate.getFullYear()}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white/5 text-primary text-[10px] font-bold tracking-widest uppercase">
+                    {selectedDateEvents.length} Events
+                  </span>
+                </div>
+
+                {/* Event listing */}
+                <div className="flex flex-col gap-4 max-h-[250px] overflow-y-auto pr-2 scrollbar-none">
+                  {selectedDateEvents.length > 0 ? (
+                    selectedDateEvents.map((event) => {
+                      const startTime = event.start?.dateTime 
+                        ? new Date(event.start.dateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        : 'All Day';
+
+                      const endTime = event.end?.dateTime
+                        ? new Date(event.end.dateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        : '';
+
+                      return (
+                        <div key={event.id} className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-all group flex items-start justify-between gap-4">
+                          <div className="flex items-start gap-3">
+                            <div className="w-2 h-10 rounded-full bg-primary/40 group-hover:bg-primary transition-colors shrink-0 mt-1" />
+                            <div>
+                              <h4 className="font-semibold text-white group-hover:text-primary transition-colors text-sm line-clamp-1">
+                                {event.summary || 'Consultation / Chat'}
+                              </h4>
+                              <p className="text-xs text-text-muted mt-1 leading-relaxed line-clamp-1">{event.description || 'No description listed.'}</p>
+                              <div className="flex items-center gap-1.5 text-text-muted mt-2">
+                                <Clock size={11} />
+                                <span className="text-[10px] uppercase font-mono tracking-wide">{startTime} {endTime ? `- ${endTime}` : ''}</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <button
+                            onClick={() => {
+                              setEventToDelete(event);
+                              setShowDeleteModal(true);
+                            }}
+                            className="w-8 h-8 rounded-full border border-white/10 hover:border-red-500 hover:text-red-500 flex items-center justify-center text-text-muted transition-colors cursor-pointer shrink-0"
+                            title="Cancel Consultation Event"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="text-center py-10 rounded-2xl border border-dashed border-white/10">
+                      <Sparkles size={24} className="text-primary/20 mx-auto mb-3" />
+                      <p className="text-text-muted text-xs">No booked meetings scheduled today.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Consultation Booking Form Card */}
+              <div className="bg-bg-secondary p-6 md:p-8 rounded-[2.5rem] border border-white/5 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-44 h-44 bg-primary/5 rounded-full blur-[60px] pointer-events-none" />
+                <h3 className="font-display font-bold text-xl text-white mb-6">Book Consultation</h3>
+
+                <form onSubmit={(e) => { e.preventDefault(); setShowConfirmModal(true); }} className="space-y-4">
+                  <div>
+                    <label className="block text-xs uppercase tracking-widest text-text-muted font-bold mb-2">Meeting Title</label>
+                    <input 
+                      type="text" 
+                      value={bookingTitle}
+                      onChange={(e) => setBookingTitle(e.target.value)}
+                      required
+                      placeholder="Consultation Title..."
+                      className="w-full px-4 py-3 bg-white/[0.02] border border-white/10 focus:border-primary rounded-xl text-sm focus:outline-none transition-colors"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs uppercase tracking-widest text-text-muted font-bold mb-2">Start Hour</label>
+                      <select 
+                        value={bookingTime}
+                        onChange={(e) => setBookingTime(e.target.value)}
+                        className="w-full px-4 py-3 bg-bg-secondary border border-white/10 focus:border-primary rounded-xl text-sm focus:outline-none transition-colors text-white"
+                      >
+                        {TIME_SLOTS.map(st => <option key={st} value={st} className="bg-bg-secondary text-white">{st}</option>)}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs uppercase tracking-widest text-text-muted font-bold mb-2">Duration</label>
+                      <select 
+                        value={bookingDuration}
+                        onChange={(e) => setBookingDuration(e.target.value)}
+                        className="w-full px-4 py-3 bg-bg-secondary border border-white/10 focus:border-primary rounded-xl text-sm focus:outline-none transition-colors text-white"
+                      >
+                        <option value="30" className="bg-bg-secondary text-white">30 Min</option>
+                        <option value="45" className="bg-bg-secondary text-white">45 Min</option>
+                        <option value="60" className="bg-bg-secondary text-white">1 Hour</option>
+                        <option value="90" className="bg-bg-secondary text-white">1.5 Hour</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-widest text-text-muted font-bold mb-2">Guest Email (Attendee)</label>
+                    <input 
+                      type="email" 
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                      required
+                      placeholder="your.email@gmail.com"
+                      className="w-full px-4 py-3 bg-white/[0.02] border border-white/10 focus:border-primary rounded-xl text-sm focus:outline-none transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-widest text-text-muted font-bold mb-2">Description / Invitation Notes</label>
+                    <textarea 
+                      value={bookingDescription}
+                      onChange={(e) => setBookingDescription(e.target.value)}
+                      required
+                      rows={3}
+                      placeholder="Describe what you want to achieve..."
+                      className="w-full px-4 py-3 bg-white/[0.02] border border-white/10 focus:border-primary rounded-xl text-sm focus:outline-none transition-colors resize-none"
+                    />
+                  </div>
+
+                  <button 
+                    type="submit" 
+                    className="w-full py-4 mt-4 rounded-xl bg-primary hover:bg-white text-bg-main font-bold transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-primary/10"
+                  >
+                    <Plus size={16} />
+                    Schedule Slot
+                  </button>
+                </form>
+              </div>
+
+            </div>
+          </div>
+        )}
+
+        {/* Dynamic Modals (Dialog confirmations) */}
+        
+        {/* Create Booking Confirmation Modal */}
+        <AnimatePresence>
+          {showConfirmModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 15 }}
+                className="bg-bg-secondary p-8 rounded-[2rem] border border-white/10 max-w-lg w-full shadow-2xl relative"
+              >
+                <div className="w-12 h-12 bg-primary/10 rounded-full border border-primary/20 flex items-center justify-center text-primary mb-6">
+                  <Info size={24} />
+                </div>
+                <h3 className="font-display text-2xl font-bold text-white mb-3">Confirm Calendar Booking</h3>
+                <p className="text-text-muted text-sm font-light mb-6">
+                  This action will insert a new scheduled calendar activity on your Google Calendar account.
+                </p>
+
+                <div className="bg-white/[0.02] border border-white/5 p-5 rounded-2xl mb-8 space-y-4 text-sm font-light">
+                  <div className="flex justify-between border-b border-white/5 pb-2">
+                    <span className="text-text-muted">Event Summary</span>
+                    <span className="font-semibold text-white text-right">{bookingTitle}</span>
+                  </div>
+                  <div className="flex justify-between border-b border-white/5 pb-2">
+                    <span className="text-text-muted">Scheduled Date</span>
+                    <span className="font-semibold text-primary">{selectedDate.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                  </div>
+                  <div className="flex justify-between border-b border-white/5 pb-2">
+                    <span className="text-text-muted">Start Hour</span>
+                    <span className="font-mono text-white">{bookingTime} ({bookingDuration} minutes)</span>
+                  </div>
+                  <div className="flex justify-between border-b border-white/5 pb-2">
+                    <span className="text-text-muted">Attendee Email</span>
+                    <span className="font-mono text-white text-right break-all">{guestEmail}</span>
+                  </div>
+                  <div>
+                    <span className="text-text-muted block mb-1">Notes Description</span>
+                    <span className="text-xs text-white/80 italic block max-h-16 overflow-y-auto">{bookingDescription}</span>
+                  </div>
+                </div>
+
+                <div className="flex gap-4">
+                  <button
+                    onClick={() => setShowConfirmModal(false)}
+                    className="flex-1 py-3.5 rounded-xl border border-white/10 hover:bg-white/5 text-sm uppercase tracking-wider font-semibold transition-colors cursor-pointer"
+                  >
+                    Go Back
+                  </button>
+                  <button
+                    onClick={submitCreateEvent}
+                    disabled={actionLoading}
+                    className="flex-1 py-3.5 rounded-xl bg-primary hover:bg-white hover:text-bg-main text-bg-main text-sm uppercase tracking-wider font-bold transition-all cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    {actionLoading ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+                    Book Now
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* Delete Confirmation Modal */}
+        <AnimatePresence>
+          {showDeleteModal && eventToDelete && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 15 }}
+                className="bg-bg-secondary p-8 rounded-[2rem] border border-white/10 max-w-lg w-full shadow-2xl relative"
+              >
+                <div className="w-12 h-12 bg-red-500/10 rounded-full border border-red-500/20 flex items-center justify-center text-red-400 mb-6">
+                  <Trash2 size={24} />
+                </div>
+                <h3 className="font-display text-2xl font-bold text-white mb-3">Delete Calendar Event?</h3>
+                <p className="text-text-muted text-sm font-light mb-6">
+                  Are you absolutely sure you want to permanently delete this event from your Google Calendar? This selection cannot be undone.
+                </p>
+
+                <div className="bg-red-500/5 border border-red-500/10 p-5 rounded-2xl mb-8 space-y-4 text-sm font-light">
+                  <div className="flex justify-between border-b border-white/5 pb-2">
+                    <span className="text-text-muted">Target Event</span>
+                    <span className="font-semibold text-white text-right">{eventToDelete.summary || 'Consultation Meeting'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">Date & Time</span>
+                    <span className="font-semibold text-red-300">
+                      {eventToDelete.start?.dateTime 
+                        ? new Date(eventToDelete.start.dateTime).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+                        : 'All Day'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex gap-4">
+                  <button
+                    onClick={() => { setShowDeleteModal(false); setEventToDelete(null); }}
+                    className="flex-1 py-3.5 rounded-xl border border-white/10 hover:bg-white/5 text-sm uppercase tracking-wider font-semibold transition-colors cursor-pointer"
+                  >
+                    Nevermind
+                  </button>
+                  <button
+                    onClick={submitDeleteEvent}
+                    disabled={actionLoading}
+                    className="flex-1 py-3.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm uppercase tracking-wider font-bold transition-all cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    {actionLoading ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
+                    Cancel Event
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+        
+      </div>
+    </div>
+  );
+}
