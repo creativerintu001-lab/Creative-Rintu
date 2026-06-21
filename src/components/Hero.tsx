@@ -21,9 +21,9 @@ export default function Hero() {
   return (
     <section ref={containerRef} className="relative min-h-screen flex items-center justify-center px-4 md:px-8 pt-24 pb-12 overflow-hidden bg-bg-main">
       {/* Ambient background glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] h-[50vh] bg-primary/10 rounded-full blur-[120px] opacity-60 pointer-events-none" style={{ willChange: 'transform' }} />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] h-[50vh] bg-primary/10 rounded-full blur-[120px] opacity-60 pointer-events-none" />
 
-      <motion.div style={{ opacity, scale }} className="w-full max-w-[1400px] mx-auto relative z-10 flex flex-col items-center text-center mt-12 will-change-transform">
+      <motion.div style={{ opacity, scale }} className="w-full max-w-[1400px] mx-auto relative z-10 flex flex-col items-center text-center mt-12">
         <motion.div
           initial={{ opacity: 0, y: 20, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}

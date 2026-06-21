@@ -1,17 +1,10 @@
-import { motion, useScroll, useTransform } from 'motion/react';
-import { useRef } from 'react';
+import { motion } from 'motion/react';
 import { PORTFOLIO_ITEMS } from '../data';
 import { ArrowUpRight } from 'lucide-react';
 
 export default function Portfolio() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
-  });
-
   return (
-    <section id="portfolio" ref={containerRef} className="py-32 px-4 md:px-8 bg-bg-main relative">
+    <section id="portfolio" className="py-32 px-4 md:px-8 bg-bg-main relative">
       <div className="max-w-[1400px] mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8 border-b border-white/5 pb-12">
           <motion.h2 
@@ -54,7 +47,7 @@ export default function Portfolio() {
                     <img 
                       src={item.image} 
                       alt={item.title} 
-                      className="w-full h-full object-cover filter contrast-[1.1] saturate-[0.9] will-change-transform"
+                      className="w-full h-full object-cover filter contrast-[1.1] saturate-[0.9]"
                       loading="lazy"
                     />
                   </motion.div>

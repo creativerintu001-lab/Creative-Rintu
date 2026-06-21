@@ -1,20 +1,8 @@
-import { motion, useScroll, useTransform, useSpring } from 'motion/react';
+import { motion } from 'motion/react';
 import { useRef } from 'react';
 
 export default function About() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
-
-  const y = useTransform(smoothProgress, [0, 1], [100, -100]);
 
   return (
     <section id="about" ref={containerRef} className="py-32 px-4 md:px-8 relative bg-bg-main overflow-hidden">
