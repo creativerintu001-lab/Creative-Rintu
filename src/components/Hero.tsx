@@ -39,7 +39,7 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           className="font-display font-bold text-6xl sm:text-7xl md:text-8xl lg:text-[7.5rem] leading-[0.95] tracking-tighter mb-8 max-w-5xl"
         >
-          Elevating brands through <span className="text-white/40 italic font-light font-serif">premium</span> design
+          Elevating brands through <span className="text-primary italic font-light font-serif">premium</span> design
         </motion.h1>
 
         <motion.p
