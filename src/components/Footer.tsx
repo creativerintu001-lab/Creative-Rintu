@@ -18,11 +18,11 @@ export default function Footer() {
           CreativeRintu
         </div>
         
-        <div className="flex gap-6 text-sm text-text-muted font-light tracking-wide uppercase">
-          <a href="#" className="hover:text-primary transition-colors">Instagram</a>
-          <a href="#" className="hover:text-primary transition-colors">Behance</a>
-          <a href="#" className="hover:text-primary transition-colors">Dribbble</a>
-          <a href="#" className="hover:text-primary transition-colors">LinkedIn</a>
+        <div className="flex flex-wrap gap-6 text-sm text-text-muted font-light tracking-wide uppercase justify-center">
+          <a href="https://www.instagram.com/creativerintu/" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">Instagram</a>
+          <a href="https://www.behance.net/CreativeRintu" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">Behance</a>
+          <a href="https://www.linkedin.com/in/rintu-majumder-40b772222/" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">LinkedIn</a>
+          <a href="https://www.fiverr.com/sellers/rintu2002/edit" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">Fiverr</a>
         </div>
 
         <div className="text-sm text-text-muted font-light">
