@@ -9,6 +9,7 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import CustomCursor from './components/CustomCursor';
 import ProjectDetails from './components/ProjectDetails';
+import AllProjects from './components/AllProjects';
 
 function Home() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/project/:id" element={<ProjectDetails />} />
+            <Route path="/projects" element={<AllProjects />} />
           </Routes>
           <Footer />
         </div>

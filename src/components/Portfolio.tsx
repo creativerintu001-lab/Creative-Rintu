@@ -74,11 +74,15 @@ export default function Portfolio() {
           })}
         </div>
         
-        <div className="mt-40 text-center flex justify-center">
-          <a href="#" className="px-10 py-5 rounded-full bg-bg-secondary border border-white/10 text-white font-bold hover:bg-white hover:text-bg-main transition-all uppercase tracking-widest text-sm flex items-center gap-3">
+        <div className="mt-40 text-center flex justify-center border-t border-white/5 pt-16">
+          <button 
+            type="button"
+            onClick={() => navigate('/projects')}
+            className="px-10 py-5 rounded-full bg-bg-secondary border border-white/10 text-white font-bold hover:bg-white hover:text-bg-main transition-all uppercase tracking-widest text-sm flex items-center gap-3 cursor-pointer"
+          >
             View All Projects
             <ArrowUpRight size={18} />
-          </a>
+          </button>
         </div>
       </div>
     </section>
