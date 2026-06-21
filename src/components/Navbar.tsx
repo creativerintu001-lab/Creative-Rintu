@@ -33,7 +33,7 @@ export default function Navbar() {
         <a href="#" className="font-display font-bold text-2xl tracking-tight text-white flex items-center gap-3">
           <img 
             src="/logo.png" 
-            alt="Logo" 
+            alt="CreativeRintu Logo" 
             className="w-10 h-10 object-contain rounded-md"
             onError={(e) => {
               e.currentTarget.style.display = 'none';

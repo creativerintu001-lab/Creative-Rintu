@@ -5,7 +5,7 @@ export default function Footer() {
         <div className="font-display font-bold text-2xl tracking-tight text-white flex items-center gap-2">
           <img 
             src="/logo.png" 
-            alt="Logo" 
+            alt="CreativeRintu Logo" 
             className="w-8 h-8 object-contain rounded-sm"
             onError={(e) => {
               e.currentTarget.style.display = 'none';
