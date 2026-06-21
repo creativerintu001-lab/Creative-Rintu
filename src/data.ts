@@ -33,7 +33,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     client: 'The Flame Bar & Grill',
     year: '2023',
     description: 'A complete brand identity redesign for a premium steakhouse and bar. The goal was to capture the essence of a cozy yet high-end dining experience. The project included logo design, menu layout, business cards, and outdoor signage.',
-    fullImages: ['/flame.jpg'] // Replace with more if available
+    fullImages: ['/flame-1.jpg', '/flame-2.jpg', '/flame-3.jpg', '/flame-4.jpg'] // Sequenced numbering as requested
   },
   { 
     id: 2, 

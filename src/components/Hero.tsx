@@ -47,7 +47,7 @@ export default function Hero() {
           transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
         >
-          <a href="#portfolio" className="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-bg-main font-bold hover:scale-105 transition-transform flex items-center justify-center gap-3 group text-sm uppercase tracking-widest">
+          <a href="/#portfolio" className="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-bg-main font-bold hover:scale-105 transition-transform flex items-center justify-center gap-3 group text-sm uppercase tracking-widest">
             View Projects
           </a>
           <a href="https://wa.me/message/W5HVMGLB2XFVD1" target="_blank" rel="noreferrer" className="w-full sm:w-auto px-8 py-4 rounded-full bg-primary text-bg-main font-bold hover:scale-105 transition-transform flex items-center justify-center gap-3 group text-sm uppercase tracking-widest">

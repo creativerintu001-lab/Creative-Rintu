@@ -22,15 +22,15 @@ export default function Navbar() {
   }, []);
 
   const links = [
-    { name: 'About', href: '#about' },
-    { name: 'Portfolio', href: '#portfolio' },
-    { name: 'Services', href: '#services' },
+    { name: 'About', href: '/#about' },
+    { name: 'Portfolio', href: '/#portfolio' },
+    { name: 'Services', href: '/#services' },
   ];
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 ${scrolled ? 'bg-bg-main border-b border-white/5 py-4' : 'bg-transparent py-6'}`}>
       <div className="max-w-[1400px] mx-auto px-6 flex items-center justify-between">
-        <a href="#" className="font-display font-bold text-2xl tracking-tight text-white flex items-center gap-3">
+        <a href="/" className="font-display font-bold text-2xl tracking-tight text-white flex items-center gap-3">
           <img 
             src="/logo.png" 
             alt="CreativeRintu Logo" 
@@ -55,7 +55,7 @@ export default function Navbar() {
               </a>
             ))}
           </div>
-          <a href="#contact" className="px-6 py-3 rounded-full bg-white text-bg-main font-bold text-sm hover:scale-105 transition-transform uppercase tracking-widest">
+          <a href="/#contact" className="px-6 py-3 rounded-full bg-white text-bg-main font-bold text-sm hover:scale-105 transition-transform uppercase tracking-widest">
             Let's Talk
           </a>
         </div>
@@ -93,7 +93,7 @@ export default function Navbar() {
           </motion.a>
         ))}
         <motion.a 
-          href="#contact" 
+          href="/#contact" 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : 20 }}
           transition={{ delay: 0.5 }}
