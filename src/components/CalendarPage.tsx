@@ -184,7 +184,11 @@ export default function CalendarPage() {
       }
     } catch (error: any) {
       console.error('Sign-in failed:', error);
-      showTemporaryMessage('error', 'Google authentication failed or canceled.');
+      const isIframe = window.self !== window.top;
+      const errorMsg = isIframe 
+        ? 'Google authentication failed or canceled. Crucial Tip: Browser iframe security blocks Google sign-in popups. Please click the "Open App in New Tab" button at the top-right of the AI Studio preview to connect successfully!'
+        : 'Google authentication failed or canceled. Please check your browser popup settings and try again.';
+      showTemporaryMessage('error', errorMsg);
     } finally {
       setActionLoading(false);
     }
@@ -229,14 +233,31 @@ export default function CalendarPage() {
   // Check if a specific date has any events plotted
   const allEvents = [...events, ...localEvents];
 
+  const isSameDay = (startStr: string, targetDate: Date) => {
+    if (!startStr) return false;
+    
+    // Check if it's an all-day event (format: "YYYY-MM-DD")
+    if (startStr.length === 10 && startStr.indexOf('-') === 4) {
+      const parts = startStr.split('-');
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1; // 0-based
+      const day = parseInt(parts[2], 10);
+      return day === targetDate.getDate() &&
+             month === targetDate.getMonth() &&
+             year === targetDate.getFullYear();
+    }
+    
+    // Otherwise, parse as complete ISO date-time
+    const eventDate = new Date(startStr);
+    return eventDate.getDate() === targetDate.getDate() &&
+           eventDate.getMonth() === targetDate.getMonth() &&
+           eventDate.getFullYear() === targetDate.getFullYear();
+  };
+
   const dateHasEvents = (date: Date) => {
     return allEvents.some(event => {
       const startStr = event.start?.dateTime || event.start?.date;
-      if (!startStr) return false;
-      const eventDate = new Date(startStr);
-      return eventDate.getDate() === date.getDate() &&
-             eventDate.getMonth() === date.getMonth() &&
-             eventDate.getFullYear() === date.getFullYear();
+      return isSameDay(startStr || '', date);
     });
   };
 
@@ -244,11 +265,7 @@ export default function CalendarPage() {
   const getEventsForSelectedDate = () => {
     return allEvents.filter(event => {
       const startStr = event.start?.dateTime || event.start?.date;
-      if (!startStr) return false;
-      const eventDate = new Date(startStr);
-      return eventDate.getDate() === selectedDate.getDate() &&
-             eventDate.getMonth() === selectedDate.getMonth() &&
-             eventDate.getFullYear() === selectedDate.getFullYear();
+      return isSameDay(startStr || '', selectedDate);
     });
   };
 
@@ -466,14 +483,21 @@ export default function CalendarPage() {
                 </button>
               </div>
             ) : (
-              <button
-                onClick={handleSignIn}
-                disabled={actionLoading}
-                className="flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-primary/20 hover:border-primary/80 bg-primary/5 hover:bg-primary/10 text-xs font-bold tracking-wider text-primary uppercase transition-all duration-300 cursor-pointer whitespace-nowrap"
-              >
-                <Sparkles size={14} className="animate-pulse" />
-                <span>Sync Google Calendar</span>
-              </button>
+              <div className="flex flex-col items-center md:items-end gap-2.5">
+                <button
+                  onClick={handleSignIn}
+                  disabled={actionLoading}
+                  className="flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-primary/20 hover:border-primary/80 bg-primary/5 hover:bg-primary/10 text-xs font-bold tracking-wider text-primary uppercase transition-all duration-300 cursor-pointer whitespace-nowrap"
+                >
+                  <Sparkles size={14} className="animate-pulse" />
+                  <span>Sync Google Calendar</span>
+                </button>
+                {window.self !== window.top && (
+                  <p className="text-[10px] text-text-muted text-center md:text-right max-w-[280px] leading-relaxed italic bg-white/[0.02] p-2.5 border border-white/5 rounded-xl">
+                    💡 If your sign-in fails or popup gets blocked, click <b>"Open App in New Tab"</b> (at the top-right of the AI Studio screen) to link securely!
+                  </p>
+                )}
+              </div>
             )}
           </div>
         </div>
