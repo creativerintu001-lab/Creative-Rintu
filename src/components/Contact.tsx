@@ -1,46 +1,7 @@
 import { motion } from 'motion/react';
-import { ArrowUpRight, Mail, CheckCircle2 } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowUpRight, Mail } from 'lucide-react';
 
 export default function Contact() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-    const data = Object.fromEntries(formData.entries());
-    
-    try {
-      const response = await fetch("https://formsubmit.co/ajax/hello@creativerintu.com", {
-        method: "POST",
-        headers: { 
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
-        body: JSON.stringify(data),
-      });
-      
-      if (response.ok) {
-        setIsSubmitted(true);
-        form.reset();
-        
-        setTimeout(() => {
-          setIsSubmitted(false);
-        }, 3000);
-      } else {
-        console.error("Form submission failed");
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <section id="contact" className="py-32 px-4 md:px-8 relative border-t border-white/5">
       <div className="max-w-[1400px] mx-auto">
@@ -95,7 +56,10 @@ export default function Contact() {
             viewport={{ once: true }}
             className="bg-bg-secondary p-8 md:p-12 rounded-3xl border border-white/5"
           >
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <form action="https://formsubmit.co/hello@creativerintu.com" method="POST" className="flex flex-col gap-6">
+              {/* Optional: Add hidden fields here if needed in future (e.g., _captcha, _next) */}
+              <input type="hidden" name="_subject" value="New Portfolio Inquiry!" />
+              
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-text-muted mb-2">Name</label>
@@ -143,28 +107,10 @@ export default function Contact() {
 
               <button 
                 type="submit"
-                disabled={isSubmitting || isSubmitted}
-                className="w-full bg-primary text-bg-main font-bold text-lg py-5 rounded-xl hover:bg-primary-hover transition-colors flex items-center justify-center gap-2 mt-4 group disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full bg-primary text-bg-main font-bold text-lg py-5 rounded-xl hover:bg-primary-hover transition-colors flex items-center justify-center gap-2 mt-4 group"
               >
-                {isSubmitting ? (
-                  <span className="flex items-center gap-2">
-                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-bg-main" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Sending...
-                  </span>
-                ) : isSubmitted ? (
-                  <span className="flex items-center gap-2">
-                    <CheckCircle2 />
-                    Inquiry Sent
-                  </span>
-                ) : (
-                  <>
-                    Send Inquiry
-                    <ArrowUpRight className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                  </>
-                )}
+                Send Inquiry
+                <ArrowUpRight className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </button>
             </form>
           </motion.div>
