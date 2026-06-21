@@ -284,6 +284,16 @@ export default function CalendarPage() {
       const startDT = new Date(year, month, dateNum, parseInt(hours), parseInt(minutes));
       const endDT = new Date(startDT.getTime() + parseInt(bookingDuration) * 60 * 1000);
 
+      const attendeesList = [];
+      if (guestEmail) {
+        attendeesList.push({ email: guestEmail });
+      }
+      
+      // Always invite the host (Rintu) so he receives an appointment email notification if he isn't the one booking it
+      if (guestEmail !== 'creativerintu001@gmail.com') {
+        attendeesList.push({ email: 'creativerintu001@gmail.com' });
+      }
+
       const newEvent: CalendarEvent = {
         id: 'local-' + Date.now(),
         summary: bookingTitle,
@@ -296,7 +306,7 @@ export default function CalendarPage() {
           dateTime: endDT.toISOString(),
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
         },
-        attendees: guestEmail ? [{ email: guestEmail }] : []
+        attendees: attendeesList
       };
 
       if (token) {
@@ -327,7 +337,9 @@ export default function CalendarPage() {
           );
 
           if (!response.ok) {
-            throw new Error('Google Calendar write API error occurred.');
+            const errorText = await response.text();
+            console.error('Google API Error Response:', errorText);
+            throw new Error(`Google Calendar API error: ${response.status} ${response.statusText} - ${errorText}`);
           }
 
           setLastBookedEvent({ ...newEvent, syncStatus: 'google' });
@@ -335,11 +347,9 @@ export default function CalendarPage() {
           showTemporaryMessage('success', `Successfully booked: "${bookingTitle}" directly on your Google Calendar & dispatched automatic email invitations!`);
           await fetchMonthEvents();
         } catch (apiErr: any) {
-          console.warn('Google Calendar API booking failed, booking locally as fallback:', apiErr);
-          setLocalEvents(prev => [...prev, newEvent]);
-          setLastBookedEvent({ ...newEvent, syncStatus: 'local' });
-          setShowSuccessModal(true);
-          showTemporaryMessage('success', `Booked successfully! (Google Calendar Sync pending, saved locally: "${bookingTitle}")`);
+          console.error('Google Calendar API booking failed:', apiErr);
+          showTemporaryMessage('error', `Google Calendar Error: ${apiErr.message}`);
+          return; // Stop here if it fails, don't fall back silently in calendar API mode
         }
       } else {
         // Unauthenticated fallback - write to localStorage & notify
@@ -783,6 +793,9 @@ export default function CalendarPage() {
                       placeholder="your.email@gmail.com"
                       className="w-full px-4 py-3 bg-white/[0.02] border border-white/10 focus:border-primary rounded-xl text-sm focus:outline-none transition-colors"
                     />
+                    <p className="text-[10px] text-amber-500/80 mt-2 ml-1">
+                      *Note: If you use your own logged-in email, Google Calendar won't send an invite to yourself. Use a different email to test receiving invites. Wait 1-2 mins to receive.
+                    </p>
                   </div>
 
                   <div>
