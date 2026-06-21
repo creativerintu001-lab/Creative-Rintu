@@ -561,7 +561,7 @@ export default function CalendarPage() {
                 href={window.location.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 self-stretch md:self-center flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-amber-400/20 hover:scale-[1.02]"
+                className="shrink-0 self-stretch md:self-center flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-emerald-500/25 hover:scale-[1.02]"
               >
                 <span>Open in Tab</span>
                 <ExternalLink size={14} />
