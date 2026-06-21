@@ -25,12 +25,66 @@ export const SERVICES: Service[] = [
 export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   // To use your newly uploaded images, upload them to the "public" folder
   // and change the "image" path to match the filename (e.g., "/flame.jpg")
-  { id: 1, title: 'The Flame Bar & Grill', category: 'Brand Identity', image: '/flame.jpg' },
-  { id: 2, title: 'Bakers Kitchen', category: 'Logo Design', image: '/bakers.jpg' },
-  { id: 3, title: 'The Flask Bottle', category: 'Packaging Design', image: '/flask.jpg' },
-  { id: 4, title: 'eSports Mostviertel', category: 'Brand Identity', image: '/esports.jpg' },
-  { id: 5, title: 'Glow Skincare', category: 'Packaging Design', image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&q=80&w=800' },
-  { id: 6, title: 'Local Sound Fest', category: 'Print Design', image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800' },
+  { 
+    id: 1, 
+    title: 'The Flame Bar & Grill', 
+    category: 'Brand Identity', 
+    image: '/flame.jpg',
+    client: 'The Flame Bar & Grill',
+    year: '2023',
+    description: 'A complete brand identity redesign for a premium steakhouse and bar. The goal was to capture the essence of a cozy yet high-end dining experience. The project included logo design, menu layout, business cards, and outdoor signage.',
+    fullImages: ['/flame.jpg'] // Replace with more if available
+  },
+  { 
+    id: 2, 
+    title: 'Bakers Kitchen', 
+    category: 'Logo Design', 
+    image: '/bakers.jpg',
+    client: 'Bakers Kitchen Bakery',
+    year: '2024',
+    description: 'A warm and inviting brand identity for an artisan bakery. The goal was to emphasize tradition and quality ingredients. We designed the logo, store signage, and custom bread packaging.',
+    fullImages: ['/bakers.jpg']
+  },
+  { 
+    id: 3, 
+    title: 'The Flask Bottle', 
+    category: 'Packaging Design', 
+    image: '/flask.jpg',
+    client: 'HydraFlask',
+    year: '2023',
+    description: 'Premium packaging design for an insulated water bottle company. The design focuses on sustainability and sleek aesthetics, utilizing eco-friendly materials and minimalist graphics.',
+    fullImages: ['/flask.jpg']
+  },
+  { 
+    id: 4, 
+    title: 'eSports Mostviertel', 
+    category: 'Brand Identity', 
+    image: '/esports.jpg',
+    client: 'Mostviertel Gaming',
+    year: '2022',
+    description: 'A dynamic and modern visual identity for a regional eSports organization. Includes a bold mascot logo, team jersey designs, and energetic social media templates.',
+    fullImages: ['/esports.jpg']
+  },
+  { 
+    id: 5, 
+    title: 'Glow Skincare', 
+    category: 'Packaging Design', 
+    image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&q=80&w=800',
+    client: 'Glow Cosmetics',
+    year: '2024',
+    description: 'Clean, elegant product packaging for a luxury skincare line. The design uses muted pastel colors and delicate typography to reflect the purity of the products.',
+    fullImages: ['https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&q=80&w=800']
+  },
+  { 
+    id: 6, 
+    title: 'Local Sound Fest', 
+    category: 'Print Design', 
+    image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800',
+    client: 'City Arts Council',
+    year: '2023',
+    description: 'Vibrant poster and flyer designs to promote an outdoor summer music festival. The visual language captures the excitement and diversity of the musical lineup.',
+    fullImages: ['https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800']
+  },
 ];
 
 export const PROCESS_STEPS: Step[] = [

@@ -10,6 +10,10 @@ export interface PortfolioItem {
   title: string;
   category: string;
   image: string;
+  client?: string;
+  year?: string;
+  description?: string;
+  fullImages?: string[];
 }
 
 export interface Testimonial {
