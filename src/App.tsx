@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { motion, useScroll, useVelocity, useTransform } from 'motion/react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -24,31 +23,19 @@ function Home() {
   );
 }
 
-function ScrollBlurWrapper({ children }: { children: React.ReactNode }) {
-  const { scrollY } = useScroll();
-  const scrollVelocity = useVelocity(scrollY);
-  const blurValue = useTransform(scrollVelocity, [-800, 0, 800], ["blur(2px)", "blur(0px)", "blur(2px)"]);
-
-  return (
-    <motion.div style={{ filter: blurValue }} className="relative z-10">
-      {children}
-    </motion.div>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-bg-main text-text-main selection:bg-primary selection:text-bg-main relative">
         <CustomCursor />
-        <ScrollBlurWrapper>
+        <div className="relative z-10">
           <Navbar />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/project/:id" element={<ProjectDetails />} />
           </Routes>
           <Footer />
-        </ScrollBlurWrapper>
+        </div>
       </div>
     </BrowserRouter>
   );
