@@ -2,11 +2,13 @@ import React, { useEffect, useState, useRef } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, ImagePlus } from 'lucide-react';
 import { PORTFOLIO_ITEMS } from '../data';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 
 export default function ProjectDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isAdmin = new URLSearchParams(location.search).get('admin') === 'true';
   
   const project = PORTFOLIO_ITEMS.find(p => p.id === Number(id));
 
@@ -162,34 +164,35 @@ export default function ProjectDetails() {
             />
           ))}
 
-          {/* Drag & Drop Upload Zone */}
-          <div 
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            className={`w-full border-2 border-dashed rounded-[2rem] p-16 flex flex-col items-center justify-center cursor-pointer transition-all duration-300
-              ${isDragging 
-                ? 'border-primary bg-primary/5 text-primary' 
-                : 'border-white/20 bg-white/[0.02] text-text-muted hover:border-white/40 hover:bg-white/[0.04]'
-              }`}
-          >
-            <input 
-              type="file" 
-              multiple 
-              accept="image/*" 
-              className="hidden" 
-              ref={fileInputRef}
-              onChange={(e) => handleFiles(e.target.files)}
-            />
-            <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6">
-              <ImagePlus size={36} className={isDragging ? 'text-primary' : 'text-white/50'} />
+          {isAdmin && (
+            <div 
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+              className={`w-full border-2 border-dashed rounded-[2rem] p-16 flex flex-col items-center justify-center cursor-pointer transition-all duration-300
+                ${isDragging 
+                  ? 'border-primary bg-primary/5 text-primary' 
+                  : 'border-white/20 bg-white/[0.02] text-text-muted hover:border-white/40 hover:bg-white/[0.04]'
+                }`}
+            >
+              <input 
+                type="file" 
+                multiple 
+                accept="image/*" 
+                className="hidden" 
+                ref={fileInputRef}
+                onChange={(e) => handleFiles(e.target.files)}
+              />
+              <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6">
+                <ImagePlus size={36} className={isDragging ? 'text-primary' : 'text-white/50'} />
+              </div>
+              <h3 className="text-2xl font-bold mb-3 text-white">Upload Project Images</h3>
+              <p className="text-center max-w-md mx-auto text-sm">
+                Drag and drop your images here, or click to browse. Images will be saved locally to your device for this project.
+              </p>
             </div>
-            <h3 className="text-2xl font-bold mb-3 text-white">Upload Project Images</h3>
-            <p className="text-center max-w-md mx-auto text-sm">
-              Drag and drop your images here, or click to browse. Images will be saved locally to your device for this project.
-            </p>
-          </div>
+          )}
         </div>
         
         <div className="mt-32 text-center border-t border-white/5 pt-16">
