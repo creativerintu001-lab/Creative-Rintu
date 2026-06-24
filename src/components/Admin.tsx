@@ -21,6 +21,7 @@ function AdminProjectCard({ item }: { item: any }) {
     if (pendingImage) {
       setCoverImage(pendingImage);
       localStorage.setItem(`portfolio_cover_${item.id}`, pendingImage);
+      window.dispatchEvent(new Event(`portfolio_cover_updated_${item.id}`));
       setPendingImage(null);
     }
   };

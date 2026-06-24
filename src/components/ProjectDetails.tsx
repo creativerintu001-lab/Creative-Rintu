@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, ImagePlus } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Trash2 } from 'lucide-react';
 import { PORTFOLIO_ITEMS } from '../data';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 
@@ -41,6 +41,19 @@ export default function ProjectDetails() {
     setPendingImages([]);
     if (project) {
       localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated));
+    }
+  };
+
+  const handleDeleteImage = (index: number) => {
+    if (index < uploadedImages.length) {
+      const updated = uploadedImages.filter((_, i) => i !== index);
+      setUploadedImages(updated);
+      if (project) {
+        localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated));
+      }
+    } else {
+      const pendingIndex = index - uploadedImages.length;
+      setPendingImages(prev => prev.filter((_, i) => i !== pendingIndex));
     }
   };
 
@@ -172,13 +185,23 @@ export default function ProjectDetails() {
 
         <div className="space-y-8 md:space-y-12">
           {allDisplayImages.map((img, idx) => (
-            <img 
-              key={idx}
-              src={img} 
-              alt={`${project.title} detailed view ${idx + 1}`} 
-              className="w-full rounded-[2rem] border border-white/5 shadow-2xl"
-              loading="lazy"
-            />
+            <div key={idx} className="relative group">
+              <img 
+                src={img} 
+                alt={`${project.title} detailed view ${idx + 1}`} 
+                className="w-full rounded-[2rem] border border-white/5 shadow-2xl"
+                loading="lazy"
+              />
+              {isAdmin && (
+                <button
+                  onClick={() => handleDeleteImage(idx)}
+                  className="absolute top-6 right-6 w-12 h-12 rounded-full bg-red-500/80 hover:bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 backdrop-blur-sm z-10"
+                  title="Delete image"
+                >
+                  <Trash2 size={20} />
+                </button>
+              )}
+            </div>
           ))}
 
           {isAdmin && (

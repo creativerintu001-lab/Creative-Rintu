@@ -3,15 +3,29 @@ import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-export default function PortfolioCard({ item, variant = 'home' }: { item: any; variant?: 'home' | 'all' }) {
+const PortfolioCard: React.FC<{ item: any; variant?: 'home' | 'all' }> = ({ item, variant = 'home' }) => {
   const navigate = useNavigate();
   const [coverImage, setCoverImage] = useState(item.image);
 
   useEffect(() => {
-    const stored = localStorage.getItem(`portfolio_cover_${item.id}`);
-    if (stored) {
-      setCoverImage(stored);
-    }
+    const fetchCover = () => {
+      const stored = localStorage.getItem(`portfolio_cover_${item.id}`);
+      if (stored) {
+        setCoverImage(stored);
+      }
+    };
+    
+    fetchCover();
+    
+    // Listen for custom event and standard storage event
+    window.addEventListener(`portfolio_cover_updated_${item.id}`, fetchCover);
+    window.addEventListener('storage', (e) => {
+      if (e.key === `portfolio_cover_${item.id}`) fetchCover();
+    });
+    
+    return () => {
+      window.removeEventListener(`portfolio_cover_updated_${item.id}`, fetchCover);
+    };
   }, [item.id]);
 
   const handleClick = (e: React.MouseEvent) => {
@@ -67,3 +81,5 @@ export default function PortfolioCard({ item, variant = 'home' }: { item: any; v
     </motion.div>
   );
 }
+
+export default PortfolioCard;
