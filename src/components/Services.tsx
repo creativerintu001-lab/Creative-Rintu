@@ -13,7 +13,7 @@ export default function Services() {
             viewport={{ once: true }}
             className="font-display text-5xl md:text-7xl lg:text-[5.5rem] font-bold tracking-tight leading-[0.9]"
           >
-            Studio <br/> <span className="text-white/40 italic font-light font-serif">Capabilities</span>
+            Studio <br/> <span className="text-primary italic font-light font-serif">Capabilities</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}

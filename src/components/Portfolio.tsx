@@ -17,7 +17,7 @@ export default function Portfolio() {
             transition={{ duration: 0.8 }}
             className="font-display text-5xl md:text-7xl font-bold tracking-tight"
           >
-            Selected <br/> <span className="text-white/40 italic font-light font-serif">Works</span>
+            Selected <br/> <span className="text-primary italic font-light font-serif">Works</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}

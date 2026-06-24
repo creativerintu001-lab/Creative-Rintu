@@ -38,7 +38,7 @@ export default function AllProjects() {
             transition={{ duration: 0.8 }}
             className="font-display text-5xl md:text-8xl font-bold tracking-tight mb-6"
           >
-            All <span className="text-white/40 italic font-light font-serif">Projects</span>
+            All <span className="text-primary italic font-light font-serif">Projects</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}

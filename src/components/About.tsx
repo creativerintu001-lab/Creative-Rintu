@@ -15,7 +15,7 @@ export default function About() {
           className="mb-20 text-center"
         >
           <h2 className="font-display text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight">
-            Design that <span className="text-white/40 italic font-light font-serif">converts</span>
+            Design that <span className="text-primary italic font-light font-serif">converts</span>
           </h2>
         </motion.div>
 

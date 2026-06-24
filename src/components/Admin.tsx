@@ -1,7 +1,83 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { PORTFOLIO_ITEMS } from '../data';
+import { Upload } from 'lucide-react';
+
+function AdminProjectCard({ item }: { item: any }) {
+  const [coverImage, setCoverImage] = useState(item.image);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const stored = localStorage.getItem(`portfolio_cover_${item.id}`);
+    if (stored) {
+      setCoverImage(stored);
+    }
+  }, [item.id]);
+
+  const saveImage = (img: string) => {
+    setCoverImage(img);
+    localStorage.setItem(`portfolio_cover_${item.id}`, img);
+  };
+
+  const handleFiles = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const file = files[0];
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target?.result) {
+          saveImage(e.target.result as string);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    handleFiles(e.dataTransfer.files);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  return (
+    <div className="group block relative">
+      <div 
+        className={`aspect-[4/3] rounded-2xl overflow-hidden bg-white/5 border relative ${isDragging ? 'border-primary' : 'border-white/10'}`}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        <img src={coverImage} alt={item.title} className={`w-full h-full object-cover transition-transform duration-500 ${isDragging ? 'opacity-50 blur-sm' : 'group-hover:scale-105'}`} />
+        <div className={`absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center backdrop-blur-sm ${isDragging ? 'opacity-100' : ''}`}>
+           <Upload size={32} className="text-primary mb-2" />
+           <span className="text-white font-bold tracking-widest uppercase text-xs mb-4">Drop to update cover</span>
+           <Link to={`/project/${item.id}?admin=true`} className="px-6 py-3 bg-primary text-black font-bold uppercase tracking-wider text-sm rounded-full pointer-events-auto">
+             Manage Images
+           </Link>
+        </div>
+      </div>
+      <div className="mt-4">
+        <h3 className="text-lg font-bold">{item.title}</h3>
+        <p className="text-sm text-text-muted">{item.category}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function Admin() {
   return (
@@ -15,7 +91,7 @@ export default function Admin() {
             Project <span className="font-serif text-primary italic font-normal">Backend</span>
           </h1>
           <p className="text-text-muted max-w-lg leading-relaxed">
-            Select a project to access the drag-and-drop upload zone. This area is hidden from public visitors.
+            Select a project to access the drag-and-drop upload zone, or drag an image onto a project's cover to update it. This area is hidden from public visitors.
           </p>
         </motion.div>
 
@@ -27,20 +103,7 @@ export default function Admin() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.05 }}
             >
-              <Link to={`/project/${item.id}?admin=true`} className="group block">
-                <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-white/5 border border-white/10 relative">
-                  <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
-                    <span className="px-6 py-3 bg-primary text-black font-bold uppercase tracking-wider text-sm rounded-full">
-                      Manage Images
-                    </span>
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <h3 className="text-lg font-bold">{item.title}</h3>
-                  <p className="text-sm text-text-muted">{item.category}</p>
-                </div>
-              </Link>
+              <AdminProjectCard item={item} />
             </motion.div>
           ))}
         </div>
