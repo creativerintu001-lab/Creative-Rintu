@@ -4,6 +4,7 @@ import { ArrowLeft, ImagePlus, Trash2 } from 'lucide-react';
 import { PORTFOLIO_ITEMS } from '../data';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { compressImage } from '../utils/imageUtils';
+import { get, set } from 'idb-keyval';
 
 export default function ProjectDetails() {
   const { id } = useParams();
@@ -13,23 +14,9 @@ export default function ProjectDetails() {
   
   const project = PORTFOLIO_ITEMS.find(p => p.id === Number(id));
 
-  const [uploadedImages, setUploadedImages] = useState<string[]>(() => {
-    if (project) {
-      const stored = localStorage.getItem(`project_images_${project.id}`);
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (parsed && parsed.length > 0) {
-            return parsed;
-          }
-        } catch (e) {
-          // ignore
-        }
-      }
-      return (project.fullImages || []).filter(img => img !== project.image);
-    }
-    return [];
-  });
+  const [uploadedImages, setUploadedImages] = useState<string[]>(
+    project ? (project.fullImages || []).filter(img => img !== project.image) : []
+  );
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -38,31 +25,56 @@ export default function ProjectDetails() {
     window.scrollTo(0, 0);
   }, []);
 
+  useEffect(() => {
+    if (project) {
+      get(`project_images_${project.id}`).then((stored) => {
+        if (stored && Array.isArray(stored) && stored.length > 0) {
+          setUploadedImages(stored);
+        } else {
+          // If no stored images, attempt to read from localStorage as fallback
+          const localStored = localStorage.getItem(`project_images_${project.id}`);
+          if (localStored) {
+            try {
+               const parsed = JSON.parse(localStored);
+               if (parsed && parsed.length > 0) {
+                 setUploadedImages(parsed);
+                 set(`project_images_${project.id}`, parsed); // Migrate to idb
+               }
+            } catch (e) {}
+          }
+        }
+      }).catch(err => console.error("Failed to load from IndexedDB", err));
+    }
+  }, [project]);
+
   const addPendingImages = (newImages: string[]) => {
     setPendingImages(prev => [...prev, ...newImages]);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const updated = [...uploadedImages, ...pendingImages];
     setUploadedImages(updated);
     setPendingImages([]);
     if (project) {
       try {
-        localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated));
+        await set(`project_images_${project.id}`, updated);
+        // Also update local storage for backward compatibility if small enough
+        try { localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated)); } catch(e) {}
       } catch (e) {
-        alert("Storage full! Please clear your browser data or try uploading fewer/smaller images.");
+        alert("Storage error! Could not save the images.");
         console.error(e);
       }
     }
   };
 
-  const handleDeleteImage = (index: number) => {
+  const handleDeleteImage = async (index: number) => {
     if (index < uploadedImages.length) {
       const updated = uploadedImages.filter((_, i) => i !== index);
       setUploadedImages(updated);
       if (project) {
         try {
-          localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated));
+          await set(`project_images_${project.id}`, updated);
+          try { localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated)); } catch(e) {}
         } catch (e) {
           console.error(e);
         }
