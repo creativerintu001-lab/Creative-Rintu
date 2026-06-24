@@ -5,7 +5,9 @@ import { useNavigate } from 'react-router-dom';
 
 const PortfolioCard: React.FC<{ item: any; variant?: 'home' | 'all' }> = ({ item, variant = 'home' }) => {
   const navigate = useNavigate();
-  const [coverImage, setCoverImage] = useState(item.image);
+  const [coverImage, setCoverImage] = useState(() => {
+    return localStorage.getItem(`portfolio_cover_${item.id}`) || item.image;
+  });
 
   useEffect(() => {
     const fetchCover = () => {
@@ -14,8 +16,6 @@ const PortfolioCard: React.FC<{ item: any; variant?: 'home' | 'all' }> = ({ item
         setCoverImage(stored);
       }
     };
-    
-    fetchCover();
     
     // Listen for custom event and standard storage event
     window.addEventListener(`portfolio_cover_updated_${item.id}`, fetchCover);

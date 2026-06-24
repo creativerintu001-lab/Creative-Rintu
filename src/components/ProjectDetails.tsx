@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowLeft, ImagePlus, Trash2 } from 'lucide-react';
 import { PORTFOLIO_ITEMS } from '../data';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { compressImage } from '../utils/imageUtils';
 
 export default function ProjectDetails() {
   const { id } = useParams();
@@ -12,30 +13,30 @@ export default function ProjectDetails() {
   
   const project = PORTFOLIO_ITEMS.find(p => p.id === Number(id));
 
-  const [uploadedImages, setUploadedImages] = useState<string[]>((project?.fullImages || []).filter(img => img !== project?.image));
-  const [pendingImages, setPendingImages] = useState<string[]>([]);
-  const [isDragging, setIsDragging] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
+  const [uploadedImages, setUploadedImages] = useState<string[]>(() => {
     if (project) {
       const stored = localStorage.getItem(`project_images_${project.id}`);
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
           if (parsed && parsed.length > 0) {
-             setUploadedImages(parsed);
-             return;
+            return parsed;
           }
         } catch (e) {
-          console.error("Failed to load images from local storage");
+          // ignore
         }
       }
-      // Filter out the cover image from the inside page
-      setUploadedImages((project.fullImages || []).filter(img => img !== project.image));
+      return (project.fullImages || []).filter(img => img !== project.image);
     }
-  }, [project]);
+    return [];
+  });
+  const [pendingImages, setPendingImages] = useState<string[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const addPendingImages = (newImages: string[]) => {
     setPendingImages(prev => [...prev, ...newImages]);
@@ -46,7 +47,12 @@ export default function ProjectDetails() {
     setUploadedImages(updated);
     setPendingImages([]);
     if (project) {
-      localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated));
+      try {
+        localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated));
+      } catch (e) {
+        alert("Storage full! Please clear your browser data or try uploading fewer/smaller images.");
+        console.error(e);
+      }
     }
   };
 
@@ -55,7 +61,11 @@ export default function ProjectDetails() {
       const updated = uploadedImages.filter((_, i) => i !== index);
       setUploadedImages(updated);
       if (project) {
-        localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated));
+        try {
+          localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated));
+        } catch (e) {
+          console.error(e);
+        }
       }
     } else {
       const pendingIndex = index - uploadedImages.length;
@@ -63,31 +73,31 @@ export default function ProjectDetails() {
     }
   };
 
-  const handleFiles = (files: FileList | null) => {
+  const handleFiles = async (files: FileList | null) => {
     if (!files) return;
     const newImages: string[] = [];
-    let processed = 0;
-
-    Array.from(files).forEach((file) => {
+    const filesArray = Array.from(files);
+    
+    for (const file of filesArray) {
       if (file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          if (e.target?.result) {
-            newImages.push(e.target.result as string);
-          }
-          processed++;
-          if (processed === files.length) {
-            addPendingImages(newImages);
-          }
-        };
-        reader.readAsDataURL(file);
-      } else {
-        processed++;
-        if (processed === files.length && newImages.length > 0) {
-          addPendingImages(newImages);
+        try {
+          const reader = new FileReader();
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            reader.onload = (e) => resolve(e.target?.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          const compressed = await compressImage(dataUrl, 1200); // Higher quality for detail view
+          newImages.push(compressed);
+        } catch (err) {
+          console.error("Failed to process image", err);
         }
       }
-    });
+    }
+    
+    if (newImages.length > 0) {
+      addPendingImages(newImages);
+    }
   };
 
   const handleDrop = (e: React.DragEvent) => {

@@ -3,26 +3,27 @@ import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { PORTFOLIO_ITEMS } from '../data';
 import { Upload } from 'lucide-react';
+import { compressImage } from '../utils/imageUtils';
 
 function AdminProjectCard({ item }: { item: any }) {
-  const [coverImage, setCoverImage] = useState(item.image);
+  const [coverImage, setCoverImage] = useState(() => {
+    return localStorage.getItem(`portfolio_cover_${item.id}`) || item.image;
+  });
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const stored = localStorage.getItem(`portfolio_cover_${item.id}`);
-    if (stored) {
-      setCoverImage(stored);
-    }
-  }, [item.id]);
-
   const saveImage = () => {
     if (pendingImage) {
-      setCoverImage(pendingImage);
-      localStorage.setItem(`portfolio_cover_${item.id}`, pendingImage);
-      window.dispatchEvent(new Event(`portfolio_cover_updated_${item.id}`));
-      setPendingImage(null);
+      try {
+        localStorage.setItem(`portfolio_cover_${item.id}`, pendingImage);
+        setCoverImage(pendingImage);
+        window.dispatchEvent(new Event(`portfolio_cover_updated_${item.id}`));
+        setPendingImage(null);
+      } catch (e) {
+        alert("Storage full! Please clear your browser data or try a smaller image.");
+        console.error(e);
+      }
     }
   };
 
@@ -31,9 +32,14 @@ function AdminProjectCard({ item }: { item: any }) {
     const file = files[0];
     if (file.type.startsWith('image/')) {
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         if (e.target?.result) {
-          setPendingImage(e.target.result as string);
+          try {
+            const compressed = await compressImage(e.target.result as string, 800);
+            setPendingImage(compressed);
+          } catch (err) {
+            setPendingImage(e.target.result as string);
+          }
         }
       };
       reader.readAsDataURL(file);
