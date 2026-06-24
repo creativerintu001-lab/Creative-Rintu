@@ -38,7 +38,7 @@ export default function App() {
             <Route path="/project/:id" element={<ProjectDetails />} />
             <Route path="/projects" element={<AllProjects />} />
             <Route path="/calendar" element={<CalendarPage />} />
-            <Route path="/admin" element={<Admin />} />
+            <Route path="/adminrintu" element={<Admin />} />
           </Routes>
           <Footer />
         </div>

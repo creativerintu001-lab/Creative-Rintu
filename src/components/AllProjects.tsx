@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import { PORTFOLIO_ITEMS, PORTFOLIO_CATEGORIES } from '../data';
+import { PORTFOLIO_CATEGORIES } from '../data';
 import PortfolioCard from './PortfolioCard';
+import { usePortfolioItems } from '../store/portfolioStore';
 
 export default function AllProjects() {
   const navigate = useNavigate();
+  const items = usePortfolioItems();
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   useEffect(() => {
@@ -14,8 +16,8 @@ export default function AllProjects() {
   }, []);
 
   const filteredItems = selectedCategory === 'All' 
-    ? PORTFOLIO_ITEMS 
-    : PORTFOLIO_ITEMS.filter(item => item.category === selectedCategory);
+    ? items 
+    : items.filter(item => item.category === selectedCategory);
 
   return (
     <div className="min-h-screen pt-32 pb-24 px-4 md:px-8 bg-bg-main text-text-main">

@@ -1,9 +1,11 @@
 import { motion } from 'motion/react';
 import { useRef } from 'react';
 import { ArrowDownRight } from 'lucide-react';
+import { useSiteContent } from '../store/contentStore';
 
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const content = useSiteContent();
 
   return (
     <section ref={containerRef} className="relative min-h-screen flex items-center justify-center px-4 md:px-8 pt-24 pb-12 overflow-hidden">
@@ -34,9 +36,8 @@ export default function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           className="font-display font-bold text-6xl sm:text-7xl md:text-8xl lg:text-[7.5rem] leading-[0.95] tracking-tighter mb-8 max-w-5xl"
-        >
-          Elevating brands through <span className="text-primary italic font-light font-serif">premium</span> design
-        </motion.h1>
+          dangerouslySetInnerHTML={{ __html: content.heroTitle }}
+        />
 
         <motion.p
           initial={{ opacity: 0, y: 20 }}
@@ -44,7 +45,7 @@ export default function Hero() {
           transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="text-lg md:text-2xl text-text-muted mb-12 max-w-2xl font-light leading-relaxed"
         >
-          A multi-disciplinary graphic designer focused on crafting compelling visual identities and digital experiences.
+          {content.heroSubtitle}
         </motion.p>
 
         <motion.div

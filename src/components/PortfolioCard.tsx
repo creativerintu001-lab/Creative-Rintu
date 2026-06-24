@@ -1,32 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import type { PortfolioItem } from '../types';
 
-const PortfolioCard: React.FC<{ item: any; variant?: 'home' | 'all' }> = ({ item, variant = 'home' }) => {
+const PortfolioCard: React.FC<{ item: PortfolioItem; variant?: 'home' | 'all' }> = ({ item, variant = 'home' }) => {
   const navigate = useNavigate();
-  const [coverImage, setCoverImage] = useState(() => {
-    return localStorage.getItem(`portfolio_cover_${item.id}`) || item.image;
-  });
-
-  useEffect(() => {
-    const fetchCover = () => {
-      const stored = localStorage.getItem(`portfolio_cover_${item.id}`);
-      if (stored) {
-        setCoverImage(stored);
-      }
-    };
-    
-    // Listen for custom event and standard storage event
-    window.addEventListener(`portfolio_cover_updated_${item.id}`, fetchCover);
-    window.addEventListener('storage', (e) => {
-      if (e.key === `portfolio_cover_${item.id}`) fetchCover();
-    });
-    
-    return () => {
-      window.removeEventListener(`portfolio_cover_updated_${item.id}`, fetchCover);
-    };
-  }, [item.id]);
 
   const handleClick = (e: React.MouseEvent) => {
     navigate(`/project/${item.id}`);
@@ -53,7 +32,7 @@ const PortfolioCard: React.FC<{ item: any; variant?: 'home' | 'all' }> = ({ item
           className="w-full h-full"
         >
           <img 
-            src={coverImage} 
+            src={item.image} 
             alt={item.title} 
             className="w-full h-full object-cover transition-all duration-300"
             loading="lazy"

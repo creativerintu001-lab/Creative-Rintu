@@ -1,8 +1,10 @@
 import { motion } from 'motion/react';
 import { useRef } from 'react';
+import { useSiteContent } from '../store/contentStore';
 
 export default function About() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const content = useSiteContent();
 
   return (
     <section id="about" ref={containerRef} className="py-32 px-4 md:px-8 relative overflow-hidden">
@@ -14,9 +16,10 @@ export default function About() {
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="mb-20 text-center"
         >
-          <h2 className="font-display text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight">
-            Design that <span className="text-primary italic font-light font-serif">converts</span>
-          </h2>
+          <h2 
+            className="font-display text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight"
+            dangerouslySetInnerHTML={{ __html: content.aboutTitle }}
+          />
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -30,12 +33,12 @@ export default function About() {
           >
             <div className="absolute top-0 right-0 w-64 h-64 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/10 to-transparent -translate-y-1/2 translate-x-1/2 group-hover:from-primary/20 transition-colors duration-700 pointer-events-none" />
             
-            <h3 className="font-display text-3xl font-bold mb-6">Hello, I'm CreativeRintu</h3>
+            <h3 className="font-display text-3xl font-bold mb-6">{content.aboutIntro}</h3>
             <p className="text-text-muted text-lg leading-relaxed font-light mb-8 max-w-xl">
-              With over half a decade in the creative industry, I've partnered with ambitious startups and established enterprises to craft visual identities that aren't just beautiful, but strategically built to communicate core brand messages and drive engagement.
+              {content.aboutP1}
             </p>
             <p className="text-text-muted text-lg leading-relaxed font-light max-w-xl mb-8">
-              I believe in a collaborative approach where aesthetics meet purpose. Whether it's a sleek minimalist logo or a comprehensive packaging system, every design decision is intentional.
+              {content.aboutP2}
             </p>
             
             <a href="https://wa.me/message/W5HVMGLB2XFVD1" target="_blank" rel="noreferrer" className="inline-flex px-8 py-4 rounded-full bg-[#25D366] text-white font-bold hover:bg-[#20bd5a] transition-colors items-center justify-center gap-3 text-sm uppercase tracking-widest w-full sm:w-auto mt-4">
@@ -53,7 +56,7 @@ export default function About() {
             className="bg-bg-secondary rounded-[2rem] border border-white/5 overflow-hidden relative group"
           >
             <img 
-              src="/profile-pic.png" 
+              src={content.aboutImage} 
               alt="CreativeRintu" 
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 min-h-[300px]"
               onError={(e) => {
@@ -73,12 +76,12 @@ export default function About() {
              <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
              <div className="flex flex-col gap-8 w-full z-10">
                 <div>
-                  <div className="font-display text-5xl lg:text-6xl font-bold text-white mb-2">5+</div>
+                  <div className="font-display text-5xl lg:text-6xl font-bold text-white mb-2">{content.experienceYears}</div>
                   <div className="text-xs text-text-muted tracking-widest uppercase font-medium">Years Experience</div>
                 </div>
                 <div className="w-12 h-px bg-white/10 mx-auto" />
                 <div>
-                  <div className="font-display text-5xl lg:text-6xl font-bold text-white mb-2">200</div>
+                  <div className="font-display text-5xl lg:text-6xl font-bold text-white mb-2">{content.projectsDelivered}</div>
                   <div className="text-xs text-text-muted tracking-widest uppercase font-medium">Projects Delivered</div>
                 </div>
              </div>
@@ -93,7 +96,7 @@ export default function About() {
             className="md:col-span-2 bg-bg-secondary rounded-[2rem] border border-white/5 overflow-hidden h-[300px] relative group"
           >
             <img 
-              src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&q=80&w=1200" 
+              src={content.aboutWorkspaceImage} 
               alt="Creative Workspace" 
               className="w-full h-full object-cover filter contrast-125 saturate-50 group-hover:scale-105 transition-transform duration-1000"
             />

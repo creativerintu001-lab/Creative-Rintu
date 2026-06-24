@@ -1,11 +1,12 @@
 import { motion } from 'motion/react';
-import { PORTFOLIO_ITEMS } from '../data';
 import { ArrowUpRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PortfolioCard from './PortfolioCard';
+import { usePortfolioItems } from '../store/portfolioStore';
 
 export default function Portfolio() {
   const navigate = useNavigate();
+  const items = usePortfolioItems();
 
   return (
     <section id="portfolio" className="py-32 px-4 md:px-8 relative">
@@ -32,7 +33,7 @@ export default function Portfolio() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
-          {PORTFOLIO_ITEMS.slice(0, 6).map((item, index) => {
+          {items.slice(0, 6).map((item, index) => {
             return (
               <PortfolioCard key={item.id} item={item} variant="home" />
             );

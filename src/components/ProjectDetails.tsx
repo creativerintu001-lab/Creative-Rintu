@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, ImagePlus, Trash2 } from 'lucide-react';
-import { PORTFOLIO_ITEMS } from '../data';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { compressImage } from '../utils/imageUtils';
 import { get, set } from 'idb-keyval';
+import { usePortfolioItem } from '../store/portfolioStore';
 
 export default function ProjectDetails() {
   const { id } = useParams();
@@ -12,7 +12,7 @@ export default function ProjectDetails() {
   const location = useLocation();
   const isAdmin = new URLSearchParams(location.search).get('admin') === 'true';
   
-  const project = PORTFOLIO_ITEMS.find(p => p.id === Number(id));
+  const project = usePortfolioItem(Number(id));
 
   const [uploadedImages, setUploadedImages] = useState<string[]>(
     project ? (project.fullImages || []).filter(img => img !== project.image) : []
@@ -86,29 +86,35 @@ export default function ProjectDetails() {
   };
 
   const handleFiles = async (files: FileList | null) => {
-    if (!files) return;
-    const newImages: string[] = [];
+    if (!files || files.length === 0) return;
     const filesArray = Array.from(files);
     
-    for (const file of filesArray) {
-      if (file.type.startsWith('image/')) {
+    const processedImages = await Promise.all(
+      filesArray.filter(file => file.type.startsWith('image/')).map(async (file) => {
         try {
-          const reader = new FileReader();
           const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
             reader.onload = (e) => resolve(e.target?.result as string);
             reader.onerror = reject;
             reader.readAsDataURL(file);
           });
-          const compressed = await compressImage(dataUrl, 1200); // Higher quality for detail view
-          newImages.push(compressed);
+          // Attempt compression, fallback to original dataUrl if it fails
+          try {
+            return await compressImage(dataUrl, 1200);
+          } catch {
+            return dataUrl;
+          }
         } catch (err) {
-          console.error("Failed to process image", err);
+          console.error("Failed to read image file", err);
+          return null;
         }
-      }
-    }
+      })
+    );
     
-    if (newImages.length > 0) {
-      addPendingImages(newImages);
+    const validImages = processedImages.filter((img): img is string => img !== null);
+    
+    if (validImages.length > 0) {
+      addPendingImages(validImages);
     }
   };
 
