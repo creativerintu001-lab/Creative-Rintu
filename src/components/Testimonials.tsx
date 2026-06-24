@@ -35,7 +35,7 @@ export default function Testimonials() {
           className="mb-20 text-center"
         >
           <h2 className="font-display text-5xl md:text-7xl font-bold tracking-tight">
-            Client <span className="text-white/40 italic font-light">Voices</span>
+            Client <span className="text-primary italic font-light font-serif">Voices</span>
           </h2>
         </motion.div>
 
