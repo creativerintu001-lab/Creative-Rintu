@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { PORTFOLIO_ITEMS, PORTFOLIO_CATEGORIES } from '../data';
+import PortfolioCard from './PortfolioCard';
 
 export default function AllProjects() {
   const navigate = useNavigate();
@@ -89,44 +90,7 @@ export default function AllProjects() {
         >
           <AnimatePresence mode="popLayout">
             {filteredItems.map((item) => (
-              <motion.div
-                layout
-                key={item.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.4 }}
-                className="group cursor-pointer flex flex-col h-full bg-bg-secondary/40 rounded-[2rem] p-4 border border-white/5 hover:border-white/10 transition-all duration-300"
-                onClick={() => navigate(`/project/${item.id}`)}
-              >
-                <div className="relative overflow-hidden rounded-[1.5rem] aspect-[1798/1080] bg-bg-secondary mb-6 border border-white/5">
-                  <motion.div 
-                    whileHover={{ scale: 1.05 }}
-                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                    className="w-full h-full"
-                  >
-                    <img 
-                      src={item.image} 
-                      alt={item.title} 
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  </motion.div>
-                  <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500 pointer-events-none" />
-                </div>
-                
-                <div className="flex justify-between items-start px-2 mt-auto">
-                  <div className="pr-4">
-                    <h3 className="font-display text-2xl font-bold mb-2 group-hover:text-primary transition-colors duration-300 line-clamp-1">{item.title}</h3>
-                    <span className="px-3 py-1 rounded-full border border-white/10 text-text-muted text-[10px] tracking-widest uppercase inline-block">
-                      {item.category}
-                    </span>
-                  </div>
-                  <div className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center group-hover:border-white group-hover:bg-white group-hover:text-bg-main transition-colors duration-300 text-white shrink-0">
-                    <ArrowUpRight size={16} />
-                  </div>
-                </div>
-              </motion.div>
+              <PortfolioCard key={item.id} item={item} variant="all" />
             ))}
           </AnimatePresence>
         </motion.div>

@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { PORTFOLIO_ITEMS } from '../data';
 import { ArrowUpRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import PortfolioCard from './PortfolioCard';
 
 export default function Portfolio() {
   const navigate = useNavigate();
@@ -33,43 +34,7 @@ export default function Portfolio() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-24">
           {PORTFOLIO_ITEMS.slice(0, 6).map((item, index) => {
             return (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.7, delay: 0.1 }}
-                className={`group cursor-pointer`}
-                onClick={() => navigate(`/project/${item.id}`)}
-              >
-                <div className="relative overflow-hidden rounded-[2rem] aspect-[1798/1080] bg-bg-secondary mb-8 border border-white/5">
-                  <motion.div 
-                    whileHover={{ scale: 1.05 }}
-                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                    className="w-full h-full"
-                  >
-                    <img 
-                      src={item.image} 
-                      alt={item.title} 
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  </motion.div>
-                  <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500 pointer-events-none" />
-                </div>
-                
-                <div className="flex justify-between items-start px-2">
-                  <div>
-                    <h3 className="font-display text-3xl font-bold mb-3">{item.title}</h3>
-                    <div className="flex gap-3 items-center">
-                      <span className="px-3 py-1 rounded-full border border-white/10 text-text-muted text-xs tracking-widest uppercase">{item.category}</span>
-                    </div>
-                  </div>
-                  <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-white group-hover:bg-white group-hover:text-bg-main transition-colors duration-300 text-white">
-                    <ArrowUpRight size={20} />
-                  </div>
-                </div>
-              </motion.div>
+              <PortfolioCard key={item.id} item={item} variant="home" />
             );
           })}
         </div>

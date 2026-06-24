@@ -6,6 +6,7 @@ import { Upload } from 'lucide-react';
 
 function AdminProjectCard({ item }: { item: any }) {
   const [coverImage, setCoverImage] = useState(item.image);
+  const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -16,9 +17,12 @@ function AdminProjectCard({ item }: { item: any }) {
     }
   }, [item.id]);
 
-  const saveImage = (img: string) => {
-    setCoverImage(img);
-    localStorage.setItem(`portfolio_cover_${item.id}`, img);
+  const saveImage = () => {
+    if (pendingImage) {
+      setCoverImage(pendingImage);
+      localStorage.setItem(`portfolio_cover_${item.id}`, pendingImage);
+      setPendingImage(null);
+    }
   };
 
   const handleFiles = (files: FileList | null) => {
@@ -28,7 +32,7 @@ function AdminProjectCard({ item }: { item: any }) {
       const reader = new FileReader();
       reader.onload = (e) => {
         if (e.target?.result) {
-          saveImage(e.target.result as string);
+          setPendingImage(e.target.result as string);
         }
       };
       reader.readAsDataURL(file);
@@ -62,13 +66,26 @@ function AdminProjectCard({ item }: { item: any }) {
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       >
-        <img src={coverImage} alt={item.title} className={`w-full h-full object-cover transition-transform duration-500 ${isDragging ? 'opacity-50 blur-sm' : 'group-hover:scale-105'}`} />
-        <div className={`absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center backdrop-blur-sm ${isDragging ? 'opacity-100' : ''}`}>
-           <Upload size={32} className="text-primary mb-2" />
-           <span className="text-white font-bold tracking-widest uppercase text-xs mb-4">Drop to update cover</span>
-           <Link to={`/project/${item.id}?admin=true`} className="px-6 py-3 bg-primary text-black font-bold uppercase tracking-wider text-sm rounded-full pointer-events-auto">
-             Manage Images
-           </Link>
+        <img src={pendingImage || coverImage} alt={item.title} className={`w-full h-full object-cover transition-transform duration-500 ${isDragging ? 'opacity-50 blur-sm' : 'group-hover:scale-105'}`} />
+        <div className={`absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center backdrop-blur-sm ${isDragging || pendingImage ? 'opacity-100' : ''}`}>
+           {!pendingImage && <Upload size={32} className="text-primary mb-2" />}
+           <span className="text-white font-bold tracking-widest uppercase text-xs mb-4">
+             {pendingImage ? 'Unsaved Cover Image' : 'Drop to update cover'}
+           </span>
+           {pendingImage ? (
+             <div className="flex gap-2">
+               <button onClick={saveImage} className="px-6 py-3 bg-primary text-black font-bold uppercase tracking-wider text-sm rounded-full pointer-events-auto hover:bg-white transition-colors">
+                 Save Cover
+               </button>
+               <button onClick={() => setPendingImage(null)} className="px-6 py-3 bg-white/10 text-white font-bold uppercase tracking-wider text-sm rounded-full pointer-events-auto hover:bg-white/20 transition-colors">
+                 Cancel
+               </button>
+             </div>
+           ) : (
+             <Link to={`/project/${item.id}?admin=true`} className="px-6 py-3 bg-primary text-black font-bold uppercase tracking-wider text-sm rounded-full pointer-events-auto">
+               Manage Images
+             </Link>
+           )}
         </div>
       </div>
       <div className="mt-4">

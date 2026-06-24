@@ -13,6 +13,7 @@ export default function ProjectDetails() {
   const project = PORTFOLIO_ITEMS.find(p => p.id === Number(id));
 
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -30,9 +31,14 @@ export default function ProjectDetails() {
     }
   }, [project]);
 
-  const saveImages = (newImages: string[]) => {
-    const updated = [...uploadedImages, ...newImages];
+  const addPendingImages = (newImages: string[]) => {
+    setPendingImages(prev => [...prev, ...newImages]);
+  };
+
+  const handleSave = () => {
+    const updated = [...uploadedImages, ...pendingImages];
     setUploadedImages(updated);
+    setPendingImages([]);
     if (project) {
       localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated));
     }
@@ -52,14 +58,14 @@ export default function ProjectDetails() {
           }
           processed++;
           if (processed === files.length) {
-            saveImages(newImages);
+            addPendingImages(newImages);
           }
         };
         reader.readAsDataURL(file);
       } else {
         processed++;
         if (processed === files.length && newImages.length > 0) {
-          saveImages(newImages);
+          addPendingImages(newImages);
         }
       }
     });
@@ -97,7 +103,7 @@ export default function ProjectDetails() {
     );
   }
 
-  const allDisplayImages = uploadedImages;
+  const allDisplayImages = [...uploadedImages, ...pendingImages];
 
   return (
     <motion.div
@@ -107,15 +113,26 @@ export default function ProjectDetails() {
       className="min-h-screen pt-32 pb-24 px-4 md:px-8"
     >
       <div className="max-w-[1200px] mx-auto">
-        <button 
-          onClick={() => navigate('/')}
-          className="mb-12 flex items-center gap-3 text-text-muted hover:text-white transition-colors group"
-        >
-          <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center group-hover:border-white/40 transition-colors">
-            <ArrowLeft size={18} />
-          </div>
-          <span className="uppercase tracking-widest text-sm font-bold">Back to Portfolio</span>
-        </button>
+        <div className="flex justify-between items-center mb-12">
+          <button 
+            onClick={() => navigate('/')}
+            className="flex items-center gap-3 text-text-muted hover:text-white transition-colors group"
+          >
+            <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center group-hover:border-white/40 transition-colors">
+              <ArrowLeft size={18} />
+            </div>
+            <span className="uppercase tracking-widest text-sm font-bold">Back to Portfolio</span>
+          </button>
+          
+          {isAdmin && pendingImages.length > 0 && (
+            <button
+              onClick={handleSave}
+              className="px-6 py-3 rounded-full bg-primary text-black font-bold uppercase tracking-wider text-sm hover:bg-white transition-colors shadow-[0_0_20px_rgba(252,211,77,0.3)]"
+            >
+              Save Images
+            </button>
+          )}
+        </div>
 
         <div className="mb-16">
           <span className="px-4 py-1.5 rounded-full border border-primary/20 text-primary text-sm font-medium tracking-wide uppercase inline-block mb-6 bg-primary/5">
