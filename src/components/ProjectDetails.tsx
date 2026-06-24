@@ -12,7 +12,7 @@ export default function ProjectDetails() {
   
   const project = PORTFOLIO_ITEMS.find(p => p.id === Number(id));
 
-  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [uploadedImages, setUploadedImages] = useState<string[]>((project?.fullImages || []).filter(img => img !== project?.image));
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -23,11 +23,17 @@ export default function ProjectDetails() {
       const stored = localStorage.getItem(`project_images_${project.id}`);
       if (stored) {
         try {
-          setUploadedImages(JSON.parse(stored));
+          const parsed = JSON.parse(stored);
+          if (parsed && parsed.length > 0) {
+             setUploadedImages(parsed);
+             return;
+          }
         } catch (e) {
           console.error("Failed to load images from local storage");
         }
       }
+      // Filter out the cover image from the inside page
+      setUploadedImages((project.fullImages || []).filter(img => img !== project.image));
     }
   }, [project]);
 
@@ -116,7 +122,7 @@ export default function ProjectDetails() {
     );
   }
 
-  const allDisplayImages = [...uploadedImages, ...pendingImages];
+  const allDisplayImages = [...uploadedImages, ...pendingImages].filter(img => img !== project?.image);
 
   return (
     <motion.div
