@@ -1,8 +1,8 @@
+import React, { useEffect, useState, useRef } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ImagePlus } from 'lucide-react';
 import { PORTFOLIO_ITEMS } from '../data';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
 
 export default function ProjectDetails() {
   const { id } = useParams();
@@ -10,9 +10,74 @@ export default function ProjectDetails() {
   
   const project = PORTFOLIO_ITEMS.find(p => p.id === Number(id));
 
+  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+    if (project) {
+      const stored = localStorage.getItem(`project_images_${project.id}`);
+      if (stored) {
+        try {
+          setUploadedImages(JSON.parse(stored));
+        } catch (e) {
+          console.error("Failed to load images from local storage");
+        }
+      }
+    }
+  }, [project]);
+
+  const saveImages = (newImages: string[]) => {
+    const updated = [...uploadedImages, ...newImages];
+    setUploadedImages(updated);
+    if (project) {
+      localStorage.setItem(`project_images_${project.id}`, JSON.stringify(updated));
+    }
+  };
+
+  const handleFiles = (files: FileList | null) => {
+    if (!files) return;
+    const newImages: string[] = [];
+    let processed = 0;
+
+    Array.from(files).forEach((file) => {
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          if (e.target?.result) {
+            newImages.push(e.target.result as string);
+          }
+          processed++;
+          if (processed === files.length) {
+            saveImages(newImages);
+          }
+        };
+        reader.readAsDataURL(file);
+      } else {
+        processed++;
+        if (processed === files.length && newImages.length > 0) {
+          saveImages(newImages);
+        }
+      }
+    });
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    handleFiles(e.dataTransfer.files);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
 
   if (!project) {
     return (
@@ -29,6 +94,8 @@ export default function ProjectDetails() {
       </div>
     );
   }
+
+  const allDisplayImages = uploadedImages;
 
   return (
     <motion.div
@@ -85,21 +152,44 @@ export default function ProjectDetails() {
         </div>
 
         <div className="space-y-8 md:space-y-12">
-          <img 
-            src={project.image} 
-            alt={project.title} 
-            className="w-full rounded-[2rem] border border-white/5"
-            loading="lazy"
-          />
-          {project.fullImages?.filter(img => img !== project.image).map((img, idx) => (
+          {allDisplayImages.map((img, idx) => (
             <img 
               key={idx}
               src={img} 
               alt={`${project.title} detailed view ${idx + 1}`} 
-              className="w-full rounded-[2rem] border border-white/5"
+              className="w-full rounded-[2rem] border border-white/5 shadow-2xl"
               loading="lazy"
             />
           ))}
+
+          {/* Drag & Drop Upload Zone */}
+          <div 
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onClick={() => fileInputRef.current?.click()}
+            className={`w-full border-2 border-dashed rounded-[2rem] p-16 flex flex-col items-center justify-center cursor-pointer transition-all duration-300
+              ${isDragging 
+                ? 'border-primary bg-primary/5 text-primary' 
+                : 'border-white/20 bg-white/[0.02] text-text-muted hover:border-white/40 hover:bg-white/[0.04]'
+              }`}
+          >
+            <input 
+              type="file" 
+              multiple 
+              accept="image/*" 
+              className="hidden" 
+              ref={fileInputRef}
+              onChange={(e) => handleFiles(e.target.files)}
+            />
+            <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6">
+              <ImagePlus size={36} className={isDragging ? 'text-primary' : 'text-white/50'} />
+            </div>
+            <h3 className="text-2xl font-bold mb-3 text-white">Upload Project Images</h3>
+            <p className="text-center max-w-md mx-auto text-sm">
+              Drag and drop your images here, or click to browse. Images will be saved locally to your device for this project.
+            </p>
+          </div>
         </div>
         
         <div className="mt-32 text-center border-t border-white/5 pt-16">
