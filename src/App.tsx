@@ -11,6 +11,7 @@ import CustomCursor from './components/CustomCursor';
 import ProjectDetails from './components/ProjectDetails';
 import AllProjects from './components/AllProjects';
 import CalendarPage from './components/CalendarPage';
+import Admin from './components/Admin';
 
 function Home() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="/project/:id" element={<ProjectDetails />} />
             <Route path="/projects" element={<AllProjects />} />
             <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/admin" element={<Admin />} />
           </Routes>
           <Footer />
         </div>
